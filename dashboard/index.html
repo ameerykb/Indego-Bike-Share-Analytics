@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indego Bike Share - Demand and Rebalancing</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f7f7f5;
+    --surface-1: #ffffff;
+    --border:    #e4e4e1;
+    --text-primary:   #191919;
+    --text-secondary: #666666;
+    --text-tertiary:  #8d8d88;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --pos: #257de0;
+    --neg: #ec4647;
+    --mid: #efefef;
+    --seq-100: #cce3fd; --seq-200: #9dc8f7; --seq-300: #6aabf1;
+    --seq-400: #338ced; --seq-500: #2370cd; --seq-600: #1757ac; --seq-700: #0e3d7e;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #121212;
+    --surface-1: #191919;
+    --border:    #333330;
+    --text-primary:   #efefef;
+    --text-secondary: #9c9c9c;
+    --text-tertiary:  #7a7a76;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --pos: #338ced;
+    --neg: #eb6263;
+    --mid: #383838;
+    /* The sequential ramp is re-stepped for the dark surface rather than
+       flipped: low values sit close to the background, high values are the
+       brightest step. Same hue, chosen for this surface. */
+    --seq-100: #15314f; --seq-200: #1a456f; --seq-300: #1f5a92;
+    --seq-400: #2370cd; --seq-500: #338ced; --seq-600: #6aabf1; --seq-700: #9dc8f7;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--text-secondary); font-size: 14px; margin: 0; }
+  .toggle {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .toggle:hover { color: var(--text-primary); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .kpi .v { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .kpi .l { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px 18px; margin-bottom: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .card h2 { font-size: 15.5px; margin: 0 0 3px; font-weight: 600; }
+  .card .note { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; }
+  .card .takeaway { font-size: 13.5px; color: var(--text-secondary); margin: 14px 0 0; padding-top: 13px; border-top: 1px solid var(--border); }
+  .card .takeaway strong { color: var(--text-primary); font-weight: 600; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--text-secondary); }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+
+  svg { display: block; width: 100%; overflow: visible; }
+  .ax { font-size: 11px; fill: var(--text-tertiary); }
+  .axlab { font-size: 11.5px; fill: var(--text-secondary); }
+  .grid line { stroke: var(--border); stroke-width: 1; }
+  .dlabel { font-size: 11.5px; fill: var(--text-primary); font-weight: 500; }
+
+  .tt {
+    position: fixed; pointer-events: none; opacity: 0; transition: opacity .09s;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 11px; font-size: 12.5px; color: var(--text-primary);
+    box-shadow: 0 6px 20px rgba(0,0,0,.13); z-index: 50; max-width: 260px;
+  }
+  .tt b { font-weight: 600; }
+  .tt .r { color: var(--text-secondary); }
+
+  .datatoggle { font-size: 12px; color: var(--text-tertiary); background: none; border: 0; cursor: pointer; padding: 0; margin-top: 12px; text-decoration: underline; }
+  .datatoggle:hover { color: var(--text-secondary); }
+  table.dv { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  table.dv th, table.dv td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  table.dv th { color: var(--text-secondary); font-weight: 600; }
+  table.dv td.n, table.dv th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+
+  footer { margin-top: 36px; font-size: 12.5px; color: var(--text-tertiary); line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Indego bike share: when and where demand goes wrong</h1>
+    <p class="sub">1.51 million trips across Philadelphia, October 2025 to September 2026</p>
+  </div>
+  <button class="toggle" id="themeBtn">Dark mode</button>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="card">
+  <h2>Demand through the year</h2>
+  <p class="note">Trips per month. Nothing here is subtle.</p>
+  <div id="monthly"></div>
+  <p class="takeaway" id="monthlyTake"></p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Hour of the day</h2>
+    <p class="note">Average trips started per hour, weekdays against weekends.</p>
+    <div class="legend">
+      <span><i style="background:var(--series-1)"></i>Weekday</span>
+      <span><i style="background:var(--series-2)"></i>Weekend</span>
+    </div>
+    <div id="hourly"></div>
+    <p class="takeaway" id="hourlyTake"></p>
+  </div>
+
+  <div class="card">
+    <h2>The week at a glance</h2>
+    <p class="note">Average trips started, by day and hour. Darker means busier.</p>
+    <div id="heat"></div>
+    <p class="takeaway" id="heatTake"></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Morning rush imbalance</h2>
+  <p class="note">
+    Net change in bikes between 7am and 9am on weekdays, as a share of each station's docks.
+    Negative means the station empties out; positive means it fills up and stops accepting returns.
+    Only stations with at least 10 docks are ranked - smaller ones swing too far on a handful of trips.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--neg)"></i>Runs dry</span>
+    <span><i style="background:var(--pos)"></i>Fills up</span>
+  </div>
+  <div id="imbalance"></div>
+  <p class="takeaway" id="imbTake"></p>
+</div>
+
+<div class="card">
+  <h2>Where the stations are, and how hard they work</h2>
+  <p class="note">
+    Every active station. Size is total activity over the year; colour is the weekday morning
+    imbalance, so red stations empty out between 7 and 9am and blue ones fill up.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--neg)"></i>Empties in the morning</span>
+    <span><i style="background:var(--mid)"></i>Roughly balanced</span>
+    <span><i style="background:var(--pos)"></i>Fills in the morning</span>
+  </div>
+  <div id="map"></div>
+  <p class="takeaway" id="mapTake"></p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Busiest stations</h2>
+    <p class="note">Total departures plus arrivals over the year.</p>
+    <div id="topst"></div>
+    <p class="takeaway" id="topTake"></p>
+  </div>
+
+  <div class="card">
+    <h2>Is the expansion working?</h2>
+    <p class="note">
+      Trips per station per day, counting only the days each station was actually open.
+    </p>
+    <div id="cohort"></div>
+    <p class="takeaway" id="cohortTake"></p>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>How long people ride</h2>
+    <p class="note">All trips, by duration.</p>
+    <div id="dur"></div>
+    <p class="takeaway" id="durTake"></p>
+  </div>
+
+  <div class="card">
+    <h2>Who rides</h2>
+    <p class="note">Trips by pass type.</p>
+    <div id="pass"></div>
+    <p class="takeaway" id="passTake"></p>
+  </div>
+</div>
+
+<footer>
+  Source: Indego published quarterly trip data (October 2025 - September 2026), the Indego station
+  table, and the live GBFS station feeds for dock counts and addresses. 42,985 rows were removed in
+  cleaning: round trips under three minutes, and trips sitting on the 24-hour cap.
+  Built with MySQL and exported for Power BI; this page shows the same figures the report is built on.
+</footer>
+
+</div>
+<div class="tt" id="tt"></div>
+
+<script>
+const DATA = {"kpi":{"total_trips":1513122.0,"days_covered":365.0,"trips_per_day":4146.0,"avg_duration_min":16.1,"pct_electric":71.8,"pct_round_trip":3.6,"pct_ended_outside_dock":1.6,"stations_used":335.0},"monthly":[{"ym":"2025-10","month_name":"October","year":2025,"trips":146356.0},{"ym":"2025-11","month_name":"November","year":2025,"trips":105414.0},{"ym":"2025-12","month_name":"December","year":2025,"trips":65377.0},{"ym":"2026-01","month_name":"January","year":2026,"trips":56333.0},{"ym":"2026-02","month_name":"February","year":2026,"trips":46389.0},{"ym":"2026-03","month_name":"March","year":2026,"trips":97787.0},{"ym":"2026-04","month_name":"April","year":2026,"trips":131450.0},{"ym":"2026-05","month_name":"May","year":2026,"trips":153261.0},{"ym":"2026-06","month_name":"June","year":2026,"trips":185404.0},{"ym":"2026-07","month_name":"July","year":2026,"trips":177145.0},{"ym":"2026-08","month_name":"August","year":2026,"trips":172432.0},{"ym":"2026-09","month_name":"September","year":2026,"trips":175774.0}],"hourly":[{"start_hour":0,"weekday":40.3,"weekend":94.4},{"start_hour":1,"weekday":22.9,"weekend":72.4},{"start_hour":2,"weekday":16.0,"weekend":55.6},{"start_hour":3,"weekday":10.2,"weekend":24.4},{"start_hour":4,"weekday":13.5,"weekend":17.2},{"start_hour":5,"weekday":46.9,"weekend":20.9},{"start_hour":6,"weekday":127.4,"weekend":50.1},{"start_hour":7,"weekday":217.3,"weekend":77.0},{"start_hour":8,"weekday":325.8,"weekend":112.6},{"start_hour":9,"weekday":216.5,"weekend":163.7},{"start_hour":10,"weekday":158.7,"weekend":207.2},{"start_hour":11,"weekday":170.3,"weekend":233.3},{"start_hour":12,"weekday":195.0,"weekend":255.7},{"start_hour":13,"weekday":205.5,"weekend":264.2},{"start_hour":14,"weekday":224.9,"weekend":275.3},{"start_hour":15,"weekday":271.6,"weekend":274.8},{"start_hour":16,"weekday":371.0,"weekend":272.6},{"start_hour":17,"weekday":471.1,"weekend":253.8},{"start_hour":18,"weekday":366.0,"weekend":240.8},{"start_hour":19,"weekday":280.3,"weekend":208.8},{"start_hour":20,"weekday":204.6,"weekend":161.1},{"start_hour":21,"weekday":163.7,"weekend":124.3},{"start_hour":22,"weekday":132.9,"weekend":107.5},{"start_hour":23,"weekday":89.5,"weekend":91.0}],"heatmap":[{"weekday_num":1,"weekday_name":"Monday","start_hour":0,"avg_trips_per_day":34.1},{"weekday_num":1,"weekday_name":"Monday","start_hour":1,"avg_trips_per_day":22.8},{"weekday_num":1,"weekday_name":"Monday","start_hour":2,"avg_trips_per_day":14.7},{"weekday_num":1,"weekday_name":"Monday","start_hour":3,"avg_trips_per_day":9.9},{"weekday_num":1,"weekday_name":"Monday","start_hour":4,"avg_trips_per_day":11.5},{"weekday_num":1,"weekday_name":"Monday","start_hour":5,"avg_trips_per_day":41.7},{"weekday_num":1,"weekday_name":"Monday","start_hour":6,"avg_trips_per_day":114.5},{"weekday_num":1,"weekday_name":"Monday","start_hour":7,"avg_trips_per_day":191.8},{"weekday_num":1,"weekday_name":"Monday","start_hour":8,"avg_trips_per_day":278.6},{"weekday_num":1,"weekday_name":"Monday","start_hour":9,"avg_trips_per_day":186.9},{"weekday_num":1,"weekday_name":"Monday","start_hour":10,"avg_trips_per_day":142.4},{"weekday_num":1,"weekday_name":"Monday","start_hour":11,"avg_trips_per_day":153.5},{"weekday_num":1,"weekday_name":"Monday","start_hour":12,"avg_trips_per_day":181.1},{"weekday_num":1,"weekday_name":"Monday","start_hour":13,"avg_trips_per_day":191.8},{"weekday_num":1,"weekday_name":"Monday","start_hour":14,"avg_trips_per_day":206.5},{"weekday_num":1,"weekday_name":"Monday","start_hour":15,"avg_trips_per_day":255.9},{"weekday_num":1,"weekday_name":"Monday","start_hour":16,"avg_trips_per_day":340.1},{"weekday_num":1,"weekday_name":"Monday","start_hour":17,"avg_trips_per_day":443.6},{"weekday_num":1,"weekday_name":"Monday","start_hour":18,"avg_trips_per_day":343.8},{"weekday_num":1,"weekday_name":"Monday","start_hour":19,"avg_trips_per_day":261.5},{"weekday_num":1,"weekday_name":"Monday","start_hour":20,"avg_trips_per_day":193.3},{"weekday_num":1,"weekday_name":"Monday","start_hour":21,"avg_trips_per_day":143.3},{"weekday_num":1,"weekday_name":"Monday","start_hour":22,"avg_trips_per_day":105.1},{"weekday_num":1,"weekday_name":"Monday","start_hour":23,"avg_trips_per_day":61.0},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":0,"avg_trips_per_day":33.6},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":1,"avg_trips_per_day":17.7},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":2,"avg_trips_per_day":11.8},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":3,"avg_trips_per_day":8.7},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":4,"avg_trips_per_day":13.3},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":5,"avg_trips_per_day":52.1},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":6,"avg_trips_per_day":138.8},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":7,"avg_trips_per_day":240.5},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":8,"avg_trips_per_day":360.7},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":9,"avg_trips_per_day":222.8},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":10,"avg_trips_per_day":154.2},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":11,"avg_trips_per_day":163.7},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":12,"avg_trips_per_day":182.6},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":13,"avg_trips_per_day":194.3},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":14,"avg_trips_per_day":213.1},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":15,"avg_trips_per_day":260.2},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":16,"avg_trips_per_day":378.5},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":17,"avg_trips_per_day":497.0},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":18,"avg_trips_per_day":387.2},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":19,"avg_trips_per_day":285.9},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":20,"avg_trips_per_day":201.0},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":21,"avg_trips_per_day":159.8},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":22,"avg_trips_per_day":120.2},{"weekday_num":2,"weekday_name":"Tuesday","start_hour":23,"avg_trips_per_day":71.2},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":0,"avg_trips_per_day":36.9},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":1,"avg_trips_per_day":19.6},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":2,"avg_trips_per_day":14.0},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":3,"avg_trips_per_day":8.8},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":4,"avg_trips_per_day":14.2},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":5,"avg_trips_per_day":51.7},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":6,"avg_trips_per_day":141.4},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":7,"avg_trips_per_day":244.9},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":8,"avg_trips_per_day":370.8},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":9,"avg_trips_per_day":237.1},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":10,"avg_trips_per_day":160.5},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":11,"avg_trips_per_day":170.6},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":12,"avg_trips_per_day":196.8},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":13,"avg_trips_per_day":204.9},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":14,"avg_trips_per_day":221.6},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":15,"avg_trips_per_day":275.2},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":16,"avg_trips_per_day":392.8},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":17,"avg_trips_per_day":525.1},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":18,"avg_trips_per_day":393.1},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":19,"avg_trips_per_day":301.6},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":20,"avg_trips_per_day":220.8},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":21,"avg_trips_per_day":176.6},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":22,"avg_trips_per_day":144.1},{"weekday_num":3,"weekday_name":"Wednesday","start_hour":23,"avg_trips_per_day":83.2},{"weekday_num":4,"weekday_name":"Thursday","start_hour":0,"avg_trips_per_day":43.4},{"weekday_num":4,"weekday_name":"Thursday","start_hour":1,"avg_trips_per_day":24.2},{"weekday_num":4,"weekday_name":"Thursday","start_hour":2,"avg_trips_per_day":17.5},{"weekday_num":4,"weekday_name":"Thursday","start_hour":3,"avg_trips_per_day":10.2},{"weekday_num":4,"weekday_name":"Thursday","start_hour":4,"avg_trips_per_day":14.7},{"weekday_num":4,"weekday_name":"Thursday","start_hour":5,"avg_trips_per_day":48.5},{"weekday_num":4,"weekday_name":"Thursday","start_hour":6,"avg_trips_per_day":129.5},{"weekday_num":4,"weekday_name":"Thursday","start_hour":7,"avg_trips_per_day":223.2},{"weekday_num":4,"weekday_name":"Thursday","start_hour":8,"avg_trips_per_day":352.5},{"weekday_num":4,"weekday_name":"Thursday","start_hour":9,"avg_trips_per_day":228.7},{"weekday_num":4,"weekday_name":"Thursday","start_hour":10,"avg_trips_per_day":160.0},{"weekday_num":4,"weekday_name":"Thursday","start_hour":11,"avg_trips_per_day":164.2},{"weekday_num":4,"weekday_name":"Thursday","start_hour":12,"avg_trips_per_day":188.6},{"weekday_num":4,"weekday_name":"Thursday","start_hour":13,"avg_trips_per_day":192.0},{"weekday_num":4,"weekday_name":"Thursday","start_hour":14,"avg_trips_per_day":216.8},{"weekday_num":4,"weekday_name":"Thursday","start_hour":15,"avg_trips_per_day":262.1},{"weekday_num":4,"weekday_name":"Thursday","start_hour":16,"avg_trips_per_day":369.1},{"weekday_num":4,"weekday_name":"Thursday","start_hour":17,"avg_trips_per_day":473.8},{"weekday_num":4,"weekday_name":"Thursday","start_hour":18,"avg_trips_per_day":368.5},{"weekday_num":4,"weekday_name":"Thursday","start_hour":19,"avg_trips_per_day":277.4},{"weekday_num":4,"weekday_name":"Thursday","start_hour":20,"avg_trips_per_day":207.5},{"weekday_num":4,"weekday_name":"Thursday","start_hour":21,"avg_trips_per_day":174.2},{"weekday_num":4,"weekday_name":"Thursday","start_hour":22,"avg_trips_per_day":136.3},{"weekday_num":4,"weekday_name":"Thursday","start_hour":23,"avg_trips_per_day":93.8},{"weekday_num":5,"weekday_name":"Friday","start_hour":0,"avg_trips_per_day":53.3},{"weekday_num":5,"weekday_name":"Friday","start_hour":1,"avg_trips_per_day":30.1},{"weekday_num":5,"weekday_name":"Friday","start_hour":2,"avg_trips_per_day":22.0},{"weekday_num":5,"weekday_name":"Friday","start_hour":3,"avg_trips_per_day":13.6},{"weekday_num":5,"weekday_name":"Friday","start_hour":4,"avg_trips_per_day":13.8},{"weekday_num":5,"weekday_name":"Friday","start_hour":5,"avg_trips_per_day":40.4},{"weekday_num":5,"weekday_name":"Friday","start_hour":6,"avg_trips_per_day":113.0},{"weekday_num":5,"weekday_name":"Friday","start_hour":7,"avg_trips_per_day":185.9},{"weekday_num":5,"weekday_name":"Friday","start_hour":8,"avg_trips_per_day":266.3},{"weekday_num":5,"weekday_name":"Friday","start_hour":9,"avg_trips_per_day":207.1},{"weekday_num":5,"weekday_name":"Friday","start_hour":10,"avg_trips_per_day":176.4},{"weekday_num":5,"weekday_name":"Friday","start_hour":11,"avg_trips_per_day":199.3},{"weekday_num":5,"weekday_name":"Friday","start_hour":12,"avg_trips_per_day":225.9},{"weekday_num":5,"weekday_name":"Friday","start_hour":13,"avg_trips_per_day":244.5},{"weekday_num":5,"weekday_name":"Friday","start_hour":14,"avg_trips_per_day":266.7},{"weekday_num":5,"weekday_name":"Friday","start_hour":15,"avg_trips_per_day":304.8},{"weekday_num":5,"weekday_name":"Friday","start_hour":16,"avg_trips_per_day":374.5},{"weekday_num":5,"weekday_name":"Friday","start_hour":17,"avg_trips_per_day":415.8},{"weekday_num":5,"weekday_name":"Friday","start_hour":18,"avg_trips_per_day":337.2},{"weekday_num":5,"weekday_name":"Friday","start_hour":19,"avg_trips_per_day":275.0},{"weekday_num":5,"weekday_name":"Friday","start_hour":20,"avg_trips_per_day":200.4},{"weekday_num":5,"weekday_name":"Friday","start_hour":21,"avg_trips_per_day":164.4},{"weekday_num":5,"weekday_name":"Friday","start_hour":22,"avg_trips_per_day":158.7},{"weekday_num":5,"weekday_name":"Friday","start_hour":23,"avg_trips_per_day":138.3},{"weekday_num":6,"weekday_name":"Saturday","start_hour":0,"avg_trips_per_day":95.2},{"weekday_num":6,"weekday_name":"Saturday","start_hour":1,"avg_trips_per_day":72.0},{"weekday_num":6,"weekday_name":"Saturday","start_hour":2,"avg_trips_per_day":53.5},{"weekday_num":6,"weekday_name":"Saturday","start_hour":3,"avg_trips_per_day":24.2},{"weekday_num":6,"weekday_name":"Saturday","start_hour":4,"avg_trips_per_day":17.2},{"weekday_num":6,"weekday_name":"Saturday","start_hour":5,"avg_trips_per_day":20.3},{"weekday_num":6,"weekday_name":"Saturday","start_hour":6,"avg_trips_per_day":51.4},{"weekday_num":6,"weekday_name":"Saturday","start_hour":7,"avg_trips_per_day":88.7},{"weekday_num":6,"weekday_name":"Saturday","start_hour":8,"avg_trips_per_day":126.9},{"weekday_num":6,"weekday_name":"Saturday","start_hour":9,"avg_trips_per_day":172.4},{"weekday_num":6,"weekday_name":"Saturday","start_hour":10,"avg_trips_per_day":221.8},{"weekday_num":6,"weekday_name":"Saturday","start_hour":11,"avg_trips_per_day":248.8},{"weekday_num":6,"weekday_name":"Saturday","start_hour":12,"avg_trips_per_day":269.0},{"weekday_num":6,"weekday_name":"Saturday","start_hour":13,"avg_trips_per_day":276.6},{"weekday_num":6,"weekday_name":"Saturday","start_hour":14,"avg_trips_per_day":287.9},{"weekday_num":6,"weekday_name":"Saturday","start_hour":15,"avg_trips_per_day":287.5},{"weekday_num":6,"weekday_name":"Saturday","start_hour":16,"avg_trips_per_day":282.8},{"weekday_num":6,"weekday_name":"Saturday","start_hour":17,"avg_trips_per_day":259.9},{"weekday_num":6,"weekday_name":"Saturday","start_hour":18,"avg_trips_per_day":242.3},{"weekday_num":6,"weekday_name":"Saturday","start_hour":19,"avg_trips_per_day":224.0},{"weekday_num":6,"weekday_name":"Saturday","start_hour":20,"avg_trips_per_day":176.1},{"weekday_num":6,"weekday_name":"Saturday","start_hour":21,"avg_trips_per_day":137.9},{"weekday_num":6,"weekday_name":"Saturday","start_hour":22,"avg_trips_per_day":132.8},{"weekday_num":6,"weekday_name":"Saturday","start_hour":23,"avg_trips_per_day":122.5},{"weekday_num":7,"weekday_name":"Sunday","start_hour":0,"avg_trips_per_day":93.5},{"weekday_num":7,"weekday_name":"Sunday","start_hour":1,"avg_trips_per_day":72.8},{"weekday_num":7,"weekday_name":"Sunday","start_hour":2,"avg_trips_per_day":57.6},{"weekday_num":7,"weekday_name":"Sunday","start_hour":3,"avg_trips_per_day":24.5},{"weekday_num":7,"weekday_name":"Sunday","start_hour":4,"avg_trips_per_day":17.1},{"weekday_num":7,"weekday_name":"Sunday","start_hour":5,"avg_trips_per_day":21.5},{"weekday_num":7,"weekday_name":"Sunday","start_hour":6,"avg_trips_per_day":48.8},{"weekday_num":7,"weekday_name":"Sunday","start_hour":7,"avg_trips_per_day":65.2},{"weekday_num":7,"weekday_name":"Sunday","start_hour":8,"avg_trips_per_day":98.3},{"weekday_num":7,"weekday_name":"Sunday","start_hour":9,"avg_trips_per_day":155.0},{"weekday_num":7,"weekday_name":"Sunday","start_hour":10,"avg_trips_per_day":192.5},{"weekday_num":7,"weekday_name":"Sunday","start_hour":11,"avg_trips_per_day":217.7},{"weekday_num":7,"weekday_name":"Sunday","start_hour":12,"avg_trips_per_day":242.4},{"weekday_num":7,"weekday_name":"Sunday","start_hour":13,"avg_trips_per_day":251.7},{"weekday_num":7,"weekday_name":"Sunday","start_hour":14,"avg_trips_per_day":262.7},{"weekday_num":7,"weekday_name":"Sunday","start_hour":15,"avg_trips_per_day":262.1},{"weekday_num":7,"weekday_name":"Sunday","start_hour":16,"avg_trips_per_day":262.3},{"weekday_num":7,"weekday_name":"Sunday","start_hour":17,"avg_trips_per_day":247.6},{"weekday_num":7,"weekday_name":"Sunday","start_hour":18,"avg_trips_per_day":239.2},{"weekday_num":7,"weekday_name":"Sunday","start_hour":19,"avg_trips_per_day":193.6},{"weekday_num":7,"weekday_name":"Sunday","start_hour":20,"avg_trips_per_day":146.1},{"weekday_num":7,"weekday_name":"Sunday","start_hour":21,"avg_trips_per_day":110.7},{"weekday_num":7,"weekday_name":"Sunday","start_hour":22,"avg_trips_per_day":82.2},{"weekday_num":7,"weekday_name":"Sunday","start_hour":23,"avg_trips_per_day":59.5}],"top_stations":[{"station_name":"15th & Spruce","departures":24172,"arrivals":23904,"total_activity":48076,"capacity":20,"activity_per_dock":2403.8},{"station_name":"23rd & South","departures":17795,"arrivals":17837,"total_activity":35632,"capacity":20,"activity_per_dock":1781.6},{"station_name":"Broad & Carpenter","departures":15495,"arrivals":15603,"total_activity":31098,"capacity":23,"activity_per_dock":1352.1},{"station_name":"University City Station","departures":15475,"arrivals":14142,"total_activity":29617,"capacity":35,"activity_per_dock":846.2},{"station_name":"Amtrak 30th Street Station","departures":14304,"arrivals":15195,"total_activity":29499,"capacity":18,"activity_per_dock":1638.8},{"station_name":"11th & Market","departures":14643,"arrivals":14646,"total_activity":29289,"capacity":20,"activity_per_dock":1464.5},{"station_name":"4th & Bainbridge","departures":14576,"arrivals":14651,"total_activity":29227,"capacity":15,"activity_per_dock":1948.5},{"station_name":"Spring Garden Station, BSL","departures":14235,"arrivals":13835,"total_activity":28070,"capacity":20,"activity_per_dock":1403.5},{"station_name":"17th & Locust","departures":13551,"arrivals":13422,"total_activity":26973,"capacity":29,"activity_per_dock":930.1},{"station_name":"25th & Locust","departures":13332,"arrivals":13093,"total_activity":26425,"capacity":22,"activity_per_dock":1201.1},{"station_name":"13th & Locust","departures":13357,"arrivals":13023,"total_activity":26380,"capacity":18,"activity_per_dock":1465.6},{"station_name":"16th & Chestnut","departures":12783,"arrivals":12920,"total_activity":25703,"capacity":21,"activity_per_dock":1224.0}],"drain":[{"station_name":"22nd & Federal","capacity":17,"net_per_day":-7.5,"pct_cap":-43.8},{"station_name":"18th & Washington, Chew Playground","capacity":21,"net_per_day":-8.9,"pct_cap":-42.3},{"station_name":"7th & Fitzwater","capacity":17,"net_per_day":-7.0,"pct_cap":-41.4},{"station_name":"11th & Reed","capacity":15,"net_per_day":-6.0,"pct_cap":-40.0},{"station_name":"Point Breeze & Tasker","capacity":16,"net_per_day":-5.9,"pct_cap":-36.6},{"station_name":"18th & Fernon, Aquinas Center","capacity":21,"net_per_day":-7.7,"pct_cap":-36.5},{"station_name":"27th & Pennsylvania","capacity":16,"net_per_day":-5.8,"pct_cap":-36.3},{"station_name":"Pennsylvania & Fairmount Perelman Building","capacity":25,"net_per_day":-9.1,"pct_cap":-36.3},{"station_name":"27th & Girard","capacity":14,"net_per_day":-4.9,"pct_cap":-34.8},{"station_name":"44th & Walnut","capacity":14,"net_per_day":-4.8,"pct_cap":-34.2}],"fill":[{"station_name":"The Children's Hospital of Philadelphia (CHOP)","capacity":28,"net_per_day":16.4,"pct_cap":58.7},{"station_name":"18th & JFK Curbside","capacity":23,"net_per_day":13.4,"pct_cap":58.2},{"station_name":"36th & Sansom","capacity":17,"net_per_day":8.9,"pct_cap":52.5},{"station_name":"17th & JFK","capacity":22,"net_per_day":11.2,"pct_cap":50.7},{"station_name":"33rd & Market","capacity":11,"net_per_day":5.5,"pct_cap":50.4},{"station_name":"18th & JFK","capacity":32,"net_per_day":16.0,"pct_cap":49.9},{"station_name":"34th & Spruce","capacity":28,"net_per_day":13.5,"pct_cap":48.2},{"station_name":"6th & Race","capacity":15,"net_per_day":7.2,"pct_cap":47.9},{"station_name":"Health Sciences Drive","capacity":21,"net_per_day":9.9,"pct_cap":47.0},{"station_name":"University City Station","capacity":35,"net_per_day":15.9,"pct_cap":45.4}],"cohort":[{"station_age":"Established","stations":165,"trips":1006180.0,"trips_per_station":6098.0,"trips_per_station_per_day":16.7,"avg_days_open":365.0,"avg_capacity":19.2},{"station_age":"Recent","stations":78,"trips":320329.0,"trips_per_station":4107.0,"trips_per_station_per_day":11.3,"avg_days_open":365.0,"avg_capacity":16.8},{"station_age":"New","stations":79,"trips":131892.0,"trips_per_station":1670.0,"trips_per_station_per_day":7.1,"avg_days_open":235.0,"avg_capacity":13.4}],"duration":[{"duration_bucket":"00-05 min","trips":158123.0},{"duration_bucket":"05-10 min","trips":517295.0},{"duration_bucket":"10-15 min","trips":360522.0},{"duration_bucket":"15-20 min","trips":186475.0},{"duration_bucket":"20-30 min","trips":151084.0},{"duration_bucket":"30-60 min","trips":108883.0},{"duration_bucket":"60+ min","trips":30740.0}],"pass_mix":[{"passholder_type":"Indego30","trips":765261.0},{"passholder_type":"Indego365","trips":566938.0},{"passholder_type":"Walk-up","trips":125843.0},{"passholder_type":"Day Pass","trips":54671.0},{"passholder_type":NaN,"trips":409.0}],"bike_mix_month":[{"ym":"2025-10","bike_type":"electric","trips":97876.0},{"ym":"2025-10","bike_type":"standard","trips":48480.0},{"ym":"2025-11","bike_type":"electric","trips":73435.0},{"ym":"2025-11","bike_type":"standard","trips":31979.0},{"ym":"2025-12","bike_type":"electric","trips":48023.0},{"ym":"2025-12","bike_type":"standard","trips":17354.0},{"ym":"2026-01","bike_type":"electric","trips":41196.0},{"ym":"2026-01","bike_type":"standard","trips":15137.0},{"ym":"2026-02","bike_type":"electric","trips":33974.0},{"ym":"2026-02","bike_type":"standard","trips":12415.0},{"ym":"2026-03","bike_type":"electric","trips":71361.0},{"ym":"2026-03","bike_type":"standard","trips":26426.0},{"ym":"2026-04","bike_type":"electric","trips":95594.0},{"ym":"2026-04","bike_type":"standard","trips":35856.0},{"ym":"2026-05","bike_type":"electric","trips":107388.0},{"ym":"2026-05","bike_type":"standard","trips":45873.0},{"ym":"2026-06","bike_type":"electric","trips":132741.0},{"ym":"2026-06","bike_type":"standard","trips":52663.0},{"ym":"2026-07","bike_type":"electric","trips":130577.0},{"ym":"2026-07","bike_type":"standard","trips":46568.0},{"ym":"2026-08","bike_type":"electric","trips":127267.0},{"ym":"2026-08","bike_type":"standard","trips":45165.0},{"ym":"2026-09","bike_type":"electric","trips":127564.0},{"ym":"2026-09","bike_type":"standard","trips":48210.0}],"stations_geo":[{"station_name":"Municipal Services Building Plaza","latitude":39.95371,"longitude":-75.16423,"total_activity":6124,"capacity":23,"station_age":"Established","net_flow":-50,"am_pct_cap":34.0},{"station_name":"Welcome Park, NPS","latitude":39.94733,"longitude":-75.14403,"total_activity":14874,"capacity":13,"station_age":"Established","net_flow":-56,"am_pct_cap":11.2},{"station_name":"40th & Spruce","latitude":39.9522,"longitude":-75.20311,"total_activity":14797,"capacity":17,"station_age":"Established","net_flow":-265,"am_pct_cap":1.5},{"station_name":"11th & Pine, Kahn Park","latitude":39.94517,"longitude":-75.15993,"total_activity":23099,"capacity":19,"station_age":"Established","net_flow":-269,"am_pct_cap":-9.6},{"station_name":"Temple University Station","latitude":39.98081,"longitude":-75.15067,"total_activity":6785,"capacity":17,"station_age":"Established","net_flow":-55,"am_pct_cap":24.5},{"station_name":"33rd & Market","latitude":39.95576,"longitude":-75.18982,"total_activity":15890,"capacity":11,"station_age":"Established","net_flow":-122,"am_pct_cap":50.4},{"station_name":"15th & Spruce","latitude":39.94711,"longitude":-75.16618,"total_activity":48076,"capacity":20,"station_age":"Established","net_flow":-268,"am_pct_cap":21.6},{"station_name":"21st & Catharine","latitude":39.94218,"longitude":-75.17747,"total_activity":22545,"capacity":26,"station_age":"Established","net_flow":-577,"am_pct_cap":-33.7},{"station_name":"21st & Winter, Franklin Institute","latitude":39.95886,"longitude":-75.17369,"total_activity":7221,"capacity":24,"station_age":"Established","net_flow":-383,"am_pct_cap":-7.4},{"station_name":"4th & Walnut, NPS","latitude":39.94735,"longitude":-75.14886,"total_activity":7658,"capacity":11,"station_age":"Established","net_flow":-86,"am_pct_cap":36.5},{"station_name":"11th & Poplar, John F. Street Community Center","latitude":39.96892,"longitude":-75.1547,"total_activity":2675,"capacity":15,"station_age":"Established","net_flow":-47,"am_pct_cap":-14.3},{"station_name":"6th & Berks","latitude":39.98003,"longitude":-75.14371,"total_activity":7516,"capacity":15,"station_age":"Established","net_flow":-18,"am_pct_cap":-16.6},{"station_name":"12th & Filbert","latitude":39.95273,"longitude":-75.15979,"total_activity":20751,"capacity":18,"station_age":"Established","net_flow":-85,"am_pct_cap":32.6},{"station_name":"6th & Race","latitude":39.95403,"longitude":-75.14983,"total_activity":6006,"capacity":15,"station_age":"Established","net_flow":-84,"am_pct_cap":47.9},{"station_name":"University City Station","latitude":39.94855,"longitude":-75.19007,"total_activity":29617,"capacity":35,"station_age":"Established","net_flow":-1333,"am_pct_cap":45.4},{"station_name":"18th & JFK","latitude":39.9539,"longitude":-75.16902,"total_activity":20206,"capacity":32,"station_age":"Established","net_flow":52,"am_pct_cap":49.9},{"station_name":"Amtrak 30th Street Station","latitude":39.95472,"longitude":-75.18323,"total_activity":29499,"capacity":18,"station_age":"Established","net_flow":891,"am_pct_cap":36.1},{"station_name":"43rd & Chester, Clark Park","latitude":39.94822,"longitude":-75.20908,"total_activity":6668,"capacity":18,"station_age":"Established","net_flow":-118,"am_pct_cap":-9.1},{"station_name":"11th & Washington","latitude":39.93724,"longitude":-75.1612,"total_activity":18308,"capacity":15,"station_age":"Established","net_flow":-174,"am_pct_cap":-22.9},{"station_name":"2nd & Lombard","latitude":39.94182,"longitude":-75.1455,"total_activity":17917,"capacity":15,"station_age":"Established","net_flow":265,"am_pct_cap":-17.3},{"station_name":"4th & Bainbridge","latitude":39.94061,"longitude":-75.14958,"total_activity":29227,"capacity":15,"station_age":"Established","net_flow":75,"am_pct_cap":-23.0},{"station_name":"36th & Sansom","latitude":39.9538,"longitude":-75.19479,"total_activity":20366,"capacity":17,"station_age":"Established","net_flow":-216,"am_pct_cap":52.5},{"station_name":"13th & Montgomery","latitude":39.98005,"longitude":-75.15522,"total_activity":10013,"capacity":21,"station_age":"Established","net_flow":-91,"am_pct_cap":30.6},{"station_name":"23rd & South","latitude":39.94527,"longitude":-75.17971,"total_activity":35632,"capacity":20,"station_age":"Established","net_flow":42,"am_pct_cap":-16.4},{"station_name":"10th & Chestnut","latitude":39.95005,"longitude":-75.15672,"total_activity":13815,"capacity":19,"station_age":"Established","net_flow":-29,"am_pct_cap":36.1},{"station_name":"11th & Reed","latitude":39.93315,"longitude":-75.16248,"total_activity":21692,"capacity":15,"station_age":"Established","net_flow":-42,"am_pct_cap":-40.0},{"station_name":"Dornsife Center","latitude":39.96271,"longitude":-75.19419,"total_activity":15429,"capacity":20,"station_age":"Established","net_flow":-379,"am_pct_cap":-28.6},{"station_name":"Pennsylvania Convention Center","latitude":39.95424,"longitude":-75.16138,"total_activity":16684,"capacity":14,"station_age":"Established","net_flow":-12,"am_pct_cap":32.9},{"station_name":"The Children's Hospital of Philadelphia (CHOP)","latitude":39.94781,"longitude":-75.19409,"total_activity":19599,"capacity":28,"station_age":"Established","net_flow":-309,"am_pct_cap":58.7},{"station_name":"Broad & Girard","latitude":39.97157,"longitude":-75.15993,"total_activity":8332,"capacity":17,"station_age":"Established","net_flow":-150,"am_pct_cap":-7.4},{"station_name":"17th & Spring Garden","latitude":39.96289,"longitude":-75.16606,"total_activity":14532,"capacity":20,"station_age":"Established","net_flow":-212,"am_pct_cap":1.7},{"station_name":"Girard Station, MFL","latitude":39.96849,"longitude":-75.13546,"total_activity":18823,"capacity":24,"station_age":"Established","net_flow":15,"am_pct_cap":-4.9},{"station_name":"Independence Mall, NPS","latitude":39.95073,"longitude":-75.14947,"total_activity":12112,"capacity":18,"station_age":"Established","net_flow":-156,"am_pct_cap":27.6},{"station_name":"Foglietta Plaza","latitude":39.94509,"longitude":-75.1425,"total_activity":14582,"capacity":29,"station_age":"Established","net_flow":-68,"am_pct_cap":6.5},{"station_name":"23rd & Fairmount","latitude":39.96744,"longitude":-75.17507,"total_activity":23084,"capacity":37,"station_age":"Established","net_flow":-1264,"am_pct_cap":-22.3},{"station_name":"9th & Locust","latitude":39.94732,"longitude":-75.15695,"total_activity":20346,"capacity":23,"station_age":"Established","net_flow":14,"am_pct_cap":39.7},{"station_name":"Point Breeze & Tasker","latitude":39.93231,"longitude":-75.18154,"total_activity":17942,"capacity":16,"station_age":"Established","net_flow":-216,"am_pct_cap":-36.6},{"station_name":"Rodin Museum","latitude":39.9625,"longitude":-75.1742,"total_activity":19470,"capacity":35,"station_age":"Established","net_flow":-220,"am_pct_cap":-6.9},{"station_name":"8th & Market","latitude":39.95112,"longitude":-75.15457,"total_activity":12145,"capacity":15,"station_age":"Established","net_flow":-87,"am_pct_cap":40.2},{"station_name":"Broad & Oxford","latitude":39.97669,"longitude":-75.15813,"total_activity":9645,"capacity":22,"station_age":"Established","net_flow":-411,"am_pct_cap":-5.8},{"station_name":"Philadelphia Museum of Art","latitude":39.96439,"longitude":-75.17987,"total_activity":17745,"capacity":26,"station_age":"Established","net_flow":-177,"am_pct_cap":1.0},{"station_name":"Spring Garden Station, BSL","latitude":39.96244,"longitude":-75.16121,"total_activity":28070,"capacity":20,"station_age":"Established","net_flow":-400,"am_pct_cap":-9.9},{"station_name":"Free Library of Philadelphia - Central Library","latitude":39.95923,"longitude":-75.17036,"total_activity":6111,"capacity":19,"station_age":"Established","net_flow":-191,"am_pct_cap":3.2},{"station_name":"17th & Pine","latitude":39.94633,"longitude":-75.1698,"total_activity":23191,"capacity":25,"station_age":"Established","net_flow":-1449,"am_pct_cap":-17.6},{"station_name":"18th & Washington, Chew Playground","latitude":39.9384,"longitude":-75.17327,"total_activity":21559,"capacity":21,"station_age":"Established","net_flow":-455,"am_pct_cap":-42.3},{"station_name":"Girard & Hutchinson","latitude":39.9707,"longitude":-75.15171,"total_activity":3546,"capacity":15,"station_age":"Established","net_flow":-22,"am_pct_cap":-4.2},{"station_name":"19th & Lombard","latitude":39.94561,"longitude":-75.17348,"total_activity":24115,"capacity":29,"station_age":"Established","net_flow":-1171,"am_pct_cap":-15.5},{"station_name":"39th & Mt. Vernon, Mantua Haverford Community Center","latitude":39.96411,"longitude":-75.19973,"total_activity":3941,"capacity":17,"station_age":"Established","net_flow":3,"am_pct_cap":-21.7},{"station_name":"Broad & Federal","latitude":39.93549,"longitude":-75.16711,"total_activity":14531,"capacity":18,"station_age":"Established","net_flow":-333,"am_pct_cap":-18.8},{"station_name":"4th & Christian","latitude":39.93704,"longitude":-75.15038,"total_activity":17129,"capacity":23,"station_age":"Established","net_flow":-13,"am_pct_cap":-30.0},{"station_name":"Front & Carpenter","latitude":39.93445,"longitude":-75.14541,"total_activity":12074,"capacity":25,"station_age":"Established","net_flow":-68,"am_pct_cap":-14.2},{"station_name":"9th & Spring Garden","latitude":39.96143,"longitude":-75.15242,"total_activity":15179,"capacity":14,"station_age":"Established","net_flow":-175,"am_pct_cap":2.9},{"station_name":"44th & Walnut","latitude":39.95511,"longitude":-75.20987,"total_activity":14263,"capacity":14,"station_age":"Established","net_flow":-125,"am_pct_cap":-34.2},{"station_name":"Fairmount & Ridge","latitude":39.96718,"longitude":-75.16125,"total_activity":15332,"capacity":12,"station_age":"Established","net_flow":-178,"am_pct_cap":-18.4},{"station_name":"17th & Girard","latitude":39.97207,"longitude":-75.16351,"total_activity":7044,"capacity":19,"station_age":"Established","net_flow":-348,"am_pct_cap":-18.8},{"station_name":"19th & Market","latitude":39.95355,"longitude":-75.17192,"total_activity":15972,"capacity":18,"station_age":"Established","net_flow":-308,"am_pct_cap":39.4},{"station_name":"Broad & Christian","latitude":39.94019,"longitude":-75.16691,"total_activity":6707,"capacity":20,"station_age":"Established","net_flow":-237,"am_pct_cap":-12.3},{"station_name":"3rd & Girard","latitude":39.96984,"longitude":-75.1418,"total_activity":8631,"capacity":33,"station_age":"Established","net_flow":47,"am_pct_cap":-4.6},{"station_name":"33rd & Diamond","latitude":39.98837,"longitude":-75.18701,"total_activity":1225,"capacity":16,"station_age":"Established","net_flow":-17,"am_pct_cap":4.8},{"station_name":"29th & Dauphin","latitude":39.99119,"longitude":-75.17975,"total_activity":1041,"capacity":13,"station_age":"Established","net_flow":-25,"am_pct_cap":-11.4},{"station_name":"Berks Station, MFL","latitude":39.97888,"longitude":-75.13339,"total_activity":9307,"capacity":18,"station_age":"Established","net_flow":-113,"am_pct_cap":3.7},{"station_name":"10th & Federal","latitude":39.93431,"longitude":-75.16042,"total_activity":14526,"capacity":19,"station_age":"Established","net_flow":-48,"am_pct_cap":-17.5},{"station_name":"4th & Washington","latitude":39.93401,"longitude":-75.15094,"total_activity":9648,"capacity":19,"station_age":"Established","net_flow":-4,"am_pct_cap":-20.2},{"station_name":"Moyamensing & Tasker","latitude":39.92777,"longitude":-75.15103,"total_activity":21671,"capacity":37,"station_age":"Established","net_flow":269,"am_pct_cap":-25.0},{"station_name":"11th & South","latitude":39.94295,"longitude":-75.15955,"total_activity":24641,"capacity":18,"station_age":"Established","net_flow":-301,"am_pct_cap":-15.8},{"station_name":"Pennsylvania & Fairmount Perelman Building","latitude":39.96759,"longitude":-75.17952,"total_activity":21502,"capacity":25,"station_age":"Established","net_flow":-1946,"am_pct_cap":-36.3},{"station_name":"34th & Mantua","latitude":39.96664,"longitude":-75.19209,"total_activity":5486,"capacity":13,"station_age":"Established","net_flow":-54,"am_pct_cap":-11.8},{"station_name":"33rd & Dauphin","latitude":39.99179,"longitude":-75.18637,"total_activity":1492,"capacity":17,"station_age":"Established","net_flow":18,"am_pct_cap":-7.7},{"station_name":"33rd & Reservoir","latitude":39.98203,"longitude":-75.18866,"total_activity":2875,"capacity":18,"station_age":"Established","net_flow":37,"am_pct_cap":-6.8},{"station_name":"Del. River Trail & Penn St.","latitude":39.96175,"longitude":-75.13641,"total_activity":13187,"capacity":19,"station_age":"Established","net_flow":23,"am_pct_cap":2.2},{"station_name":"Parkside & Belmont, Case Building","latitude":39.97779,"longitude":-75.21323,"total_activity":2864,"capacity":14,"station_age":"Established","net_flow":66,"am_pct_cap":10.0},{"station_name":"48th & Spruce","latitude":39.95373,"longitude":-75.21825,"total_activity":9962,"capacity":18,"station_age":"Established","net_flow":-220,"am_pct_cap":-28.6},{"station_name":"Philadelphia Zoo","latitude":39.97472,"longitude":-75.19781,"total_activity":2433,"capacity":12,"station_age":"Established","net_flow":-25,"am_pct_cap":19.0},{"station_name":"22nd & Federal","latitude":39.93775,"longitude":-75.18012,"total_activity":14927,"capacity":17,"station_age":"Established","net_flow":-143,"am_pct_cap":-43.8},{"station_name":"19th & Girard, PTTI","latitude":39.97263,"longitude":-75.16757,"total_activity":4433,"capacity":18,"station_age":"Established","net_flow":-281,"am_pct_cap":-18.7},{"station_name":"Barnes Foundation","latitude":39.96006,"longitude":-75.17198,"total_activity":10353,"capacity":21,"station_age":"Established","net_flow":-233,"am_pct_cap":0.2},{"station_name":"ParkWest Town Center","latitude":39.97841,"longitude":-75.22399,"total_activity":2503,"capacity":14,"station_age":"Established","net_flow":47,"am_pct_cap":7.2},{"station_name":"46th Street Station, MFL","latitude":39.95866,"longitude":-75.21323,"total_activity":6744,"capacity":20,"station_age":"Established","net_flow":-246,"am_pct_cap":1.7},{"station_name":"42nd & Lancaster","latitude":39.96674,"longitude":-75.20799,"total_activity":2473,"capacity":17,"station_age":"Established","net_flow":-47,"am_pct_cap":-5.6},{"station_name":"31st & Girard","latitude":39.97522,"longitude":-75.18669,"total_activity":12653,"capacity":18,"station_age":"Established","net_flow":-81,"am_pct_cap":-20.8},{"station_name":"22nd & Cecil B. Moore","latitude":39.98004,"longitude":-75.17088,"total_activity":3333,"capacity":16,"station_age":"Established","net_flow":-87,"am_pct_cap":-5.6},{"station_name":"Race Street Pier","latitude":39.95367,"longitude":-75.13956,"total_activity":14604,"capacity":17,"station_age":"Established","net_flow":-166,"am_pct_cap":-3.4},{"station_name":"15th & South","latitude":39.94391,"longitude":-75.16735,"total_activity":19989,"capacity":15,"station_age":"Established","net_flow":-437,"am_pct_cap":-7.7},{"station_name":"15th & Castle, DiSilvestro Playground","latitude":39.92884,"longitude":-75.17021,"total_activity":12139,"capacity":17,"station_age":"Established","net_flow":-5,"am_pct_cap":-10.5},{"station_name":"40th & Baltimore, Trolley Portal","latitude":39.94993,"longitude":-75.20286,"total_activity":4721,"capacity":17,"station_age":"Established","net_flow":-469,"am_pct_cap":-2.0},{"station_name":"12th & Callowhill","latitude":39.95924,"longitude":-75.15821,"total_activity":13935,"capacity":15,"station_age":"Established","net_flow":7,"am_pct_cap":0.1},{"station_name":"7th & Fitzwater","latitude":39.94018,"longitude":-75.15442,"total_activity":15789,"capacity":17,"station_age":"Established","net_flow":-151,"am_pct_cap":-41.4},{"station_name":"20th & Market","latitude":39.95381,"longitude":-75.17407,"total_activity":17546,"capacity":22,"station_age":"Established","net_flow":-354,"am_pct_cap":42.3},{"station_name":"8th & Mifflin, Bok Building","latitude":39.92545,"longitude":-75.15954,"total_activity":17037,"capacity":16,"station_age":"Established","net_flow":31,"am_pct_cap":-24.1},{"station_name":"Broad & Passyunk","latitude":39.92552,"longitude":-75.16904,"total_activity":8592,"capacity":15,"station_age":"Established","net_flow":10,"am_pct_cap":-2.9},{"station_name":"38th & Spruce","latitude":39.95121,"longitude":-75.19962,"total_activity":14878,"capacity":23,"station_age":"Established","net_flow":-264,"am_pct_cap":41.0},{"station_name":"38th & Market","latitude":39.95662,"longitude":-75.19862,"total_activity":13560,"capacity":41,"station_age":"Established","net_flow":-852,"am_pct_cap":8.7},{"station_name":"27th & South","latitude":39.94595,"longitude":-75.18475,"total_activity":12952,"capacity":31,"station_age":"Established","net_flow":-604,"am_pct_cap":-0.5},{"station_name":"25th & Locust","latitude":39.94974,"longitude":-75.18097,"total_activity":26425,"capacity":22,"station_age":"Established","net_flow":-239,"am_pct_cap":-20.8},{"station_name":"12th & Passyunk","latitude":39.92814,"longitude":-75.16515,"total_activity":17435,"capacity":18,"station_age":"Established","net_flow":17,"am_pct_cap":-23.1},{"station_name":"24th & Race SRT","latitude":39.95819,"longitude":-75.1782,"total_activity":18524,"capacity":22,"station_age":"Established","net_flow":-362,"am_pct_cap":-14.0},{"station_name":"2nd & Race","latitude":39.95382,"longitude":-75.14263,"total_activity":15033,"capacity":17,"station_age":"Established","net_flow":-1,"am_pct_cap":-8.5},{"station_name":"Crescent Park","latitude":39.89629,"longitude":-75.17514,"total_activity":1480,"capacity":20,"station_age":"Established","net_flow":-84,"am_pct_cap":10.5},{"station_name":"15th & Kitty Hawk","latitude":39.88994,"longitude":-75.17679,"total_activity":3381,"capacity":19,"station_age":"Established","net_flow":9,"am_pct_cap":30.1},{"station_name":"Health Sciences Drive","latitude":39.94573,"longitude":-75.19551,"total_activity":7179,"capacity":21,"station_age":"Established","net_flow":-269,"am_pct_cap":47.0},{"station_name":"11th & Market","latitude":39.95169,"longitude":-75.15888,"total_activity":29289,"capacity":20,"station_age":"Established","net_flow":3,"am_pct_cap":34.7},{"station_name":"20th & Race","latitude":39.95725,"longitude":-75.17232,"total_activity":9140,"capacity":17,"station_age":"Established","net_flow":-154,"am_pct_cap":24.2},{"station_name":"Broad & Pattison, BSL","latitude":39.90471,"longitude":-75.1734,"total_activity":7727,"capacity":56,"station_age":"Established","net_flow":-261,"am_pct_cap":-6.3},{"station_name":"25th & Diamond","latitude":39.98717,"longitude":-75.17477,"total_activity":885,"capacity":17,"station_age":"Established","net_flow":7,"am_pct_cap":-5.4},{"station_name":"Broad & Ritner","latitude":39.92083,"longitude":-75.17033,"total_activity":8161,"capacity":23,"station_age":"Established","net_flow":-201,"am_pct_cap":-9.6},{"station_name":"Ridge & Master","latitude":39.97583,"longitude":-75.16846,"total_activity":4544,"capacity":16,"station_age":"Established","net_flow":-168,"am_pct_cap":-14.1},{"station_name":"16th & Arch","latitude":39.95523,"longitude":-75.1662,"total_activity":17423,"capacity":19,"station_age":"Established","net_flow":-77,"am_pct_cap":34.9},{"station_name":"18th & Christian","latitude":39.94077,"longitude":-75.17227,"total_activity":18728,"capacity":19,"station_age":"Established","net_flow":-536,"am_pct_cap":-32.5},{"station_name":"17th & Green","latitude":39.96437,"longitude":-75.16582,"total_activity":15030,"capacity":21,"station_age":"Established","net_flow":-436,"am_pct_cap":-29.1},{"station_name":"17th & JFK","latitude":39.95405,"longitude":-75.16783,"total_activity":14934,"capacity":22,"station_age":"Established","net_flow":188,"am_pct_cap":50.7},{"station_name":"34th & Chestnut","latitude":39.95441,"longitude":-75.192,"total_activity":14821,"capacity":20,"station_age":"Established","net_flow":-279,"am_pct_cap":35.2},{"station_name":"34th & Spruce","latitude":39.95048,"longitude":-75.19324,"total_activity":24381,"capacity":28,"station_age":"Established","net_flow":-123,"am_pct_cap":48.2},{"station_name":"45th & Baltimore","latitude":39.949,"longitude":-75.21278,"total_activity":8599,"capacity":14,"station_age":"Established","net_flow":-99,"am_pct_cap":-27.4},{"station_name":"Broad & Diamond","latitude":39.98492,"longitude":-75.15668,"total_activity":8771,"capacity":18,"station_age":"Established","net_flow":-29,"am_pct_cap":-3.6},{"station_name":"Corinthian & Poplar","latitude":39.97172,"longitude":-75.1706,"total_activity":8769,"capacity":20,"station_age":"Established","net_flow":-365,"am_pct_cap":-21.7},{"station_name":"Schuylkill Banks Pergola","latitude":39.96383,"longitude":-75.18177,"total_activity":20089,"capacity":29,"station_age":"Established","net_flow":-203,"am_pct_cap":-5.1},{"station_name":"Broad & Carpenter","latitude":39.93887,"longitude":-75.16663,"total_activity":31098,"capacity":23,"station_age":"Established","net_flow":108,"am_pct_cap":-14.8},{"station_name":"2nd & Norris","latitude":39.98101,"longitude":-75.13721,"total_activity":3058,"capacity":18,"station_age":"Established","net_flow":58,"am_pct_cap":-13.4},{"station_name":"Race & Franklin","latitude":39.95509,"longitude":-75.15172,"total_activity":1082,"capacity":11,"station_age":"Established","net_flow":-4,"am_pct_cap":8.3},{"station_name":"16th & Callowhill","latitude":39.96,"longitude":-75.1651,"total_activity":11989,"capacity":15,"station_age":"Established","net_flow":-19,"am_pct_cap":-8.5},{"station_name":"24th & Pennsylvania","latitude":39.96566,"longitude":-75.17765,"total_activity":8631,"capacity":16,"station_age":"Established","net_flow":-297,"am_pct_cap":-4.2},{"station_name":"Broad & Oregon","latitude":39.91717,"longitude":-75.17096,"total_activity":5981,"capacity":21,"station_age":"Established","net_flow":-135,"am_pct_cap":-9.5},{"station_name":"6th & S Washington Square","latitude":39.97674,"longitude":-75.11995,"total_activity":5741,"capacity":11,"station_age":"Established","net_flow":-25,"am_pct_cap":15.2},{"station_name":"44th & Haverford","latitude":39.96277,"longitude":-75.21185,"total_activity":806,"capacity":12,"station_age":"Established","net_flow":-24,"am_pct_cap":-18.3},{"station_name":"52nd & Larchwood - Malcolm X Park","latitude":39.95225,"longitude":-75.22637,"total_activity":3992,"capacity":19,"station_age":"Established","net_flow":-120,"am_pct_cap":-17.3},{"station_name":"8th & Diamond","latitude":39.9835,"longitude":-75.14743,"total_activity":847,"capacity":11,"station_age":"Established","net_flow":15,"am_pct_cap":0.5},{"station_name":"Broad & Cecil B Moore","latitude":39.97887,"longitude":-75.15777,"total_activity":8610,"capacity":19,"station_age":"Established","net_flow":-136,"am_pct_cap":12.5},{"station_name":"50th & Baltimore","latitude":39.94782,"longitude":-75.22301,"total_activity":6027,"capacity":17,"station_age":"Established","net_flow":-69,"am_pct_cap":-16.4},{"station_name":"47th & Aspen - Lucien Blackwell","latitude":39.96538,"longitude":-75.21514,"total_activity":1164,"capacity":16,"station_age":"Established","net_flow":-50,"am_pct_cap":-10.8},{"station_name":"24th & Christian","latitude":39.94213,"longitude":-75.18335,"total_activity":10721,"capacity":22,"station_age":"Established","net_flow":-161,"am_pct_cap":-23.6},{"station_name":"34th & Arch","latitude":39.95784,"longitude":-75.19079,"total_activity":9418,"capacity":22,"station_age":"Established","net_flow":-100,"am_pct_cap":-0.4},{"station_name":"4th & Wood","latitude":39.95673,"longitude":-75.14575,"total_activity":4963,"capacity":16,"station_age":"Established","net_flow":-111,"am_pct_cap":5.8},{"station_name":"29th & Tasker","latitude":39.93366,"longitude":-75.19319,"total_activity":3571,"capacity":13,"station_age":"Established","net_flow":159,"am_pct_cap":-15.2},{"station_name":"30th & Oakford","latitude":39.93882,"longitude":-75.19324,"total_activity":5379,"capacity":14,"station_age":"Established","net_flow":-51,"am_pct_cap":-0.2},{"station_name":"27th & Morris - Vare Recreation Center","latitude":39.93074,"longitude":-75.18924,"total_activity":3637,"capacity":19,"station_age":"Established","net_flow":165,"am_pct_cap":-13.1},{"station_name":"16th & Montgomery","latitude":39.98091,"longitude":-75.16065,"total_activity":9029,"capacity":17,"station_age":"Established","net_flow":-93,"am_pct_cap":-13.8},{"station_name":"Broad & Chestnut","latitude":39.95095,"longitude":-75.16438,"total_activity":21073,"capacity":13,"station_age":"Established","net_flow":965,"am_pct_cap":41.6},{"station_name":"23rd & Chestnut","latitude":39.95269,"longitude":-75.17779,"total_activity":24338,"capacity":21,"station_age":"Established","net_flow":-102,"am_pct_cap":15.1},{"station_name":"52nd & Chestnut","latitude":39.95828,"longitude":-75.22424,"total_activity":3163,"capacity":20,"station_age":"Established","net_flow":-69,"am_pct_cap":3.0},{"station_name":"Saunders & Pearl","latitude":39.95998,"longitude":-75.19883,"total_activity":8442,"capacity":16,"station_age":"Established","net_flow":-284,"am_pct_cap":-17.2},{"station_name":"2nd & Brown","latitude":39.96304,"longitude":-75.14099,"total_activity":12372,"capacity":17,"station_age":"Established","net_flow":72,"am_pct_cap":-4.7},{"station_name":"43rd & Powelton","latitude":39.9586,"longitude":-75.2081,"total_activity":4350,"capacity":18,"station_age":"Established","net_flow":14,"am_pct_cap":-13.7},{"station_name":"8th & Spruce","latitude":39.94571,"longitude":-75.15508,"total_activity":17208,"capacity":23,"station_age":"Established","net_flow":-190,"am_pct_cap":14.3},{"station_name":"Powelton & Lancaster","latitude":39.95957,"longitude":-75.19633,"total_activity":7086,"capacity":13,"station_age":"Established","net_flow":-202,"am_pct_cap":-12.5},{"station_name":"Water & Mifflin","latitude":39.9237,"longitude":-75.14701,"total_activity":9913,"capacity":22,"station_age":"Established","net_flow":677,"am_pct_cap":-1.2},{"station_name":"19th & Oregon","latitude":39.918,"longitude":-75.1796,"total_activity":4176,"capacity":12,"station_age":"Established","net_flow":128,"am_pct_cap":7.3},{"station_name":"10th & Oxford","latitude":39.97633,"longitude":-75.15101,"total_activity":2142,"capacity":22,"station_age":"Recent","net_flow":80,"am_pct_cap":-9.9},{"station_name":"53rd & Baltimore","latitude":39.9476,"longitude":-75.22946,"total_activity":2450,"capacity":18,"station_age":"Established","net_flow":16,"am_pct_cap":-5.6},{"station_name":"50th & Haverford","latitude":39.96405,"longitude":-75.22048,"total_activity":1823,"capacity":12,"station_age":"Established","net_flow":31,"am_pct_cap":-16.9},{"station_name":"York & Aramingo","latitude":39.97576,"longitude":-75.12157,"total_activity":6768,"capacity":20,"station_age":"Established","net_flow":126,"am_pct_cap":-11.0},{"station_name":"12th & Fairmount","latitude":39.96569,"longitude":-75.15679,"total_activity":5860,"capacity":17,"station_age":"Established","net_flow":-94,"am_pct_cap":-13.9},{"station_name":"20th & Berks","latitude":39.98306,"longitude":-75.16738,"total_activity":3955,"capacity":20,"station_age":"Established","net_flow":-101,"am_pct_cap":-11.0},{"station_name":"22nd & Sedgley","latitude":39.99301,"longitude":-75.1681,"total_activity":811,"capacity":10,"station_age":"Established","net_flow":-17,"am_pct_cap":-12.5},{"station_name":"13th & Mifflin","latitude":39.9265,"longitude":-75.1668,"total_activity":7621,"capacity":18,"station_age":"Established","net_flow":9,"am_pct_cap":-15.4},{"station_name":"50th & Woodland","latitude":39.93968,"longitude":-75.21362,"total_activity":1422,"capacity":18,"station_age":"Established","net_flow":70,"am_pct_cap":-6.2},{"station_name":"Lindbergh & Wheeler","latitude":39.9323,"longitude":-75.2162,"total_activity":1208,"capacity":15,"station_age":"Established","net_flow":-14,"am_pct_cap":12.3},{"station_name":"10th & Nevada","latitude":39.98628,"longitude":-75.14925,"total_activity":956,"capacity":15,"station_age":"Established","net_flow":-30,"am_pct_cap":-9.1},{"station_name":"Midvale & Cresson","latitude":40.01112,"longitude":-75.19287,"total_activity":1751,"capacity":14,"station_age":"Established","net_flow":-11,"am_pct_cap":-12.0},{"station_name":"5th & Willow","latitude":39.95946,"longitude":-75.14745,"total_activity":7895,"capacity":19,"station_age":"Established","net_flow":-185,"am_pct_cap":-3.1},{"station_name":"6th & Brown","latitude":39.96409,"longitude":-75.14769,"total_activity":5734,"capacity":21,"station_age":"Established","net_flow":-106,"am_pct_cap":-14.0},{"station_name":"49th & Chester","latitude":39.94367,"longitude":-75.21606,"total_activity":2624,"capacity":16,"station_age":"Established","net_flow":-40,"am_pct_cap":-10.8},{"station_name":"Ridge & Heritage","latitude":40.01022,"longitude":-75.197,"total_activity":3514,"capacity":14,"station_age":"Established","net_flow":-60,"am_pct_cap":-11.2},{"station_name":"5th & Wolf","latitude":39.92,"longitude":-75.1562,"total_activity":6948,"capacity":17,"station_age":"Recent","net_flow":36,"am_pct_cap":-11.2},{"station_name":"18th & Chestnut","latitude":39.95174,"longitude":-75.17063,"total_activity":14612,"capacity":21,"station_age":"Established","net_flow":104,"am_pct_cap":23.4},{"station_name":"12th & Chestnut","latitude":39.95028,"longitude":-75.16027,"total_activity":24967,"capacity":16,"station_age":"Established","net_flow":-191,"am_pct_cap":28.1},{"station_name":"16th & Chestnut","latitude":39.95134,"longitude":-75.16758,"total_activity":25703,"capacity":21,"station_age":"Established","net_flow":137,"am_pct_cap":41.0},{"station_name":"18th & Vine","latitude":39.95821,"longitude":-75.16901,"total_activity":7678,"capacity":17,"station_age":"Recent","net_flow":-96,"am_pct_cap":4.5},{"station_name":"42nd & Woodland","latitude":39.94717,"longitude":-75.20691,"total_activity":1790,"capacity":15,"station_age":"Established","net_flow":-38,"am_pct_cap":-4.6},{"station_name":"9th & Lombard","latitude":39.94332,"longitude":-75.15698,"total_activity":17298,"capacity":21,"station_age":"Established","net_flow":-190,"am_pct_cap":-16.2},{"station_name":"Broad & Cherry","latitude":39.95511,"longitude":-75.16287,"total_activity":8542,"capacity":13,"station_age":"Established","net_flow":-62,"am_pct_cap":14.7},{"station_name":"18th & Walnut","latitude":39.95029,"longitude":-75.17126,"total_activity":22480,"capacity":15,"station_age":"Recent","net_flow":-22,"am_pct_cap":25.0},{"station_name":"41st & Chestnut","latitude":39.9559,"longitude":-75.2053,"total_activity":7857,"capacity":20,"station_age":"Recent","net_flow":-419,"am_pct_cap":-14.9},{"station_name":"7th & South","latitude":39.94234,"longitude":-75.15399,"total_activity":20876,"capacity":21,"station_age":"Recent","net_flow":308,"am_pct_cap":-19.2},{"station_name":"22nd & Lehigh","latitude":39.99569,"longitude":-75.1671,"total_activity":958,"capacity":11,"station_age":"Recent","net_flow":14,"am_pct_cap":-2.0},{"station_name":"28th & Lehigh","latitude":39.99683,"longitude":-75.17761,"total_activity":315,"capacity":11,"station_age":"Recent","net_flow":9,"am_pct_cap":-2.7},{"station_name":"27th & Clearfield","latitude":40.0028,"longitude":-75.174,"total_activity":520,"capacity":9,"station_age":"Recent","net_flow":-16,"am_pct_cap":-1.4},{"station_name":"Oxford & Glenwood","latitude":39.98024,"longitude":-75.18651,"total_activity":2647,"capacity":15,"station_age":"Recent","net_flow":-45,"am_pct_cap":-21.4},{"station_name":"10th & Oregon","latitude":39.9158,"longitude":-75.1643,"total_activity":2968,"capacity":9,"station_age":"Recent","net_flow":12,"am_pct_cap":-23.0},{"station_name":"Front & Queen","latitude":39.93682,"longitude":-75.14492,"total_activity":9160,"capacity":17,"station_age":"Recent","net_flow":-70,"am_pct_cap":-18.7},{"station_name":"48th & Woodland","latitude":39.94235,"longitude":-75.21138,"total_activity":2266,"capacity":13,"station_age":"Recent","net_flow":66,"am_pct_cap":-19.6},{"station_name":"16th & Wolf","latitude":39.92255,"longitude":-75.17337,"total_activity":6005,"capacity":17,"station_age":"Recent","net_flow":-33,"am_pct_cap":-17.5},{"station_name":"City Hall South","latitude":39.95182,"longitude":-75.16395,"total_activity":21025,"capacity":20,"station_age":"Recent","net_flow":-49,"am_pct_cap":37.4},{"station_name":"Penn Treaty Park","latitude":39.96672,"longitude":-75.12964,"total_activity":8320,"capacity":16,"station_age":"Recent","net_flow":74,"am_pct_cap":5.4},{"station_name":"Broad & Master","latitude":39.9746,"longitude":-75.15917,"total_activity":6235,"capacity":17,"station_age":"Recent","net_flow":-195,"am_pct_cap":-10.1},{"station_name":"20th & Cuthbert","latitude":39.95485,"longitude":-75.17298,"total_activity":11367,"capacity":20,"station_age":"Recent","net_flow":-25,"am_pct_cap":36.4},{"station_name":"7th & Passyunk","latitude":39.93638,"longitude":-75.15526,"total_activity":15083,"capacity":13,"station_age":"Recent","net_flow":-159,"am_pct_cap":-31.5},{"station_name":"Manayunk Bridge","latitude":40.02796,"longitude":-75.2277,"total_activity":1896,"capacity":16,"station_age":"Recent","net_flow":20,"am_pct_cap":-9.1},{"station_name":"Kelly Drive - Strawberry Mansion Bridge","latitude":39.99484,"longitude":-75.19242,"total_activity":4454,"capacity":22,"station_age":"Recent","net_flow":-264,"am_pct_cap":-1.3},{"station_name":"Cedar & Norris","latitude":39.9768,"longitude":-75.12764,"total_activity":4706,"capacity":22,"station_age":"Recent","net_flow":28,"am_pct_cap":1.0},{"station_name":"M.L.K. Drive - Strawberry Mansion Bridge","latitude":39.99198,"longitude":-75.19944,"total_activity":2895,"capacity":17,"station_age":"Recent","net_flow":-63,"am_pct_cap":1.9},{"station_name":"York & Gaul","latitude":39.97759,"longitude":-75.12442,"total_activity":2127,"capacity":16,"station_age":"Recent","net_flow":163,"am_pct_cap":-9.4},{"station_name":"Kelly Drive Grandstand","latitude":39.98798,"longitude":-75.1995,"total_activity":7167,"capacity":22,"station_age":"Recent","net_flow":-173,"am_pct_cap":0.6},{"station_name":"Cresson & Levering","latitude":40.02651,"longitude":-75.22445,"total_activity":1914,"capacity":14,"station_age":"Recent","net_flow":-2,"am_pct_cap":-16.0},{"station_name":"Girard & Palmer","latitude":39.97116,"longitude":-75.12813,"total_activity":6797,"capacity":19,"station_age":"Recent","net_flow":-79,"am_pct_cap":-15.5},{"station_name":"32nd & Allegheny","latitude":40.00537,"longitude":-75.18143,"total_activity":549,"capacity":11,"station_age":"Recent","net_flow":-3,"am_pct_cap":-17.2},{"station_name":"18th & JFK Curbside","latitude":39.9541,"longitude":-75.16965,"total_activity":13975,"capacity":23,"station_age":"Recent","net_flow":319,"am_pct_cap":58.2},{"station_name":"7th & Dickinson","latitude":39.9302,"longitude":-75.15636,"total_activity":13983,"capacity":19,"station_age":"Recent","net_flow":-111,"am_pct_cap":-20.7},{"station_name":"Main & Shurs","latitude":40.02237,"longitude":-75.218,"total_activity":3266,"capacity":18,"station_age":"Recent","net_flow":-34,"am_pct_cap":-0.2},{"station_name":"36th & Filbert","latitude":39.95719,"longitude":-75.19388,"total_activity":10494,"capacity":19,"station_age":"Recent","net_flow":-158,"am_pct_cap":27.1},{"station_name":"6th & Master","latitude":39.97318,"longitude":-75.14612,"total_activity":7732,"capacity":14,"station_age":"Recent","net_flow":0,"am_pct_cap":-4.3},{"station_name":"54th & Cedar","latitude":39.95098,"longitude":-75.23035,"total_activity":2384,"capacity":21,"station_age":"Recent","net_flow":-28,"am_pct_cap":-7.7},{"station_name":"27th & Pennsylvania","latitude":39.96906,"longitude":-75.18169,"total_activity":12481,"capacity":16,"station_age":"Recent","net_flow":-275,"am_pct_cap":-36.3},{"station_name":"York & Trenton","latitude":39.98131,"longitude":-75.12732,"total_activity":7341,"capacity":17,"station_age":"Recent","net_flow":155,"am_pct_cap":-11.1},{"station_name":"22nd & Spring Garden","latitude":39.9639,"longitude":-75.17385,"total_activity":11760,"capacity":20,"station_age":"Recent","net_flow":-26,"am_pct_cap":-19.9},{"station_name":"56th & Chestnut","latitude":39.95961,"longitude":-75.23354,"total_activity":2315,"capacity":23,"station_age":"Recent","net_flow":-45,"am_pct_cap":3.3},{"station_name":"5th & Spring Garden","latitude":39.9617,"longitude":-75.14667,"total_activity":14853,"capacity":17,"station_age":"Recent","net_flow":-193,"am_pct_cap":-25.1},{"station_name":"6th & Chestnut","latitude":39.94883,"longitude":-75.15097,"total_activity":15143,"capacity":17,"station_age":"Recent","net_flow":-119,"am_pct_cap":39.8},{"station_name":"9th & Race","latitude":39.95484,"longitude":-75.15449,"total_activity":4113,"capacity":20,"station_age":"Recent","net_flow":93,"am_pct_cap":-2.1},{"station_name":"25th & Wharton","latitude":39.93651,"longitude":-75.18621,"total_activity":8024,"capacity":16,"station_age":"Recent","net_flow":-12,"am_pct_cap":-23.1},{"station_name":"Broad & Lehigh","latitude":39.99415,"longitude":-75.15527,"total_activity":2694,"capacity":20,"station_age":"Recent","net_flow":2,"am_pct_cap":4.3},{"station_name":"12th & Cambria","latitude":39.99655,"longitude":-75.14991,"total_activity":721,"capacity":18,"station_age":"Recent","net_flow":-5,"am_pct_cap":-1.9},{"station_name":"Broad & Allegheny","latitude":40.00143,"longitude":-75.15256,"total_activity":1989,"capacity":10,"station_age":"Recent","net_flow":-65,"am_pct_cap":10.5},{"station_name":"Broad & Ontario, Temple Hospital","latitude":40.00496,"longitude":-75.15233,"total_activity":1542,"capacity":21,"station_age":"Recent","net_flow":-80,"am_pct_cap":9.0},{"station_name":"58th & Spruce","latitude":39.95628,"longitude":-75.2387,"total_activity":1372,"capacity":17,"station_age":"Recent","net_flow":38,"am_pct_cap":-8.7},{"station_name":"12th & Normandy","latitude":39.89322,"longitude":-75.17187,"total_activity":1434,"capacity":19,"station_age":"Recent","net_flow":-52,"am_pct_cap":11.5},{"station_name":"10th & Packer","latitude":39.9104,"longitude":-75.16588,"total_activity":4753,"capacity":27,"station_age":"Recent","net_flow":33,"am_pct_cap":2.4},{"station_name":"17th & Locust","latitude":39.94888,"longitude":-75.16978,"total_activity":26973,"capacity":29,"station_age":"Recent","net_flow":-129,"am_pct_cap":9.3},{"station_name":"Broad & Reed","latitude":39.93304,"longitude":-75.16822,"total_activity":16310,"capacity":22,"station_age":"Recent","net_flow":-492,"am_pct_cap":-27.0},{"station_name":"18th & Fernon, Aquinas Center","latitude":39.93082,"longitude":-75.17474,"total_activity":19764,"capacity":21,"station_age":"Recent","net_flow":-416,"am_pct_cap":-36.5},{"station_name":"13th & Locust","latitude":39.94816,"longitude":-75.16226,"total_activity":26380,"capacity":18,"station_age":"Recent","net_flow":-334,"am_pct_cap":2.3},{"station_name":"13th & Spruce","latitude":39.94655,"longitude":-75.16263,"total_activity":23163,"capacity":17,"station_age":"Recent","net_flow":-309,"am_pct_cap":-3.6},{"station_name":"32nd & Baring, Drexel Park","latitude":39.96173,"longitude":-75.18788,"total_activity":12499,"capacity":15,"station_age":"Recent","net_flow":-135,"am_pct_cap":-26.6},{"station_name":"23rd & Master","latitude":39.97647,"longitude":-75.17362,"total_activity":3012,"capacity":17,"station_age":"Recent","net_flow":-230,"am_pct_cap":-9.7},{"station_name":"Ridge & Ferry","latitude":40.00772,"longitude":-75.19194,"total_activity":5516,"capacity":14,"station_age":"Recent","net_flow":28,"am_pct_cap":-9.9},{"station_name":"Pencoyd Bridge","latitude":40.0163,"longitude":-75.21241,"total_activity":3946,"capacity":14,"station_age":"Recent","net_flow":-16,"am_pct_cap":-1.9},{"station_name":"9th & Arch","latitude":39.9534,"longitude":-75.1543,"total_activity":15488,"capacity":19,"station_age":"Recent","net_flow":162,"am_pct_cap":14.6},{"station_name":"24th & Jackson","latitude":39.92528,"longitude":-75.18672,"total_activity":4529,"capacity":14,"station_age":"Recent","net_flow":253,"am_pct_cap":-11.1},{"station_name":"11th & Wood","latitude":39.95817,"longitude":-75.15668,"total_activity":15441,"capacity":12,"station_age":"Recent","net_flow":-89,"am_pct_cap":-19.3},{"station_name":"26th & Poplar","latitude":39.9728,"longitude":-75.17971,"total_activity":10168,"capacity":17,"station_age":"Recent","net_flow":-196,"am_pct_cap":-30.8},{"station_name":"Spring Garden Station, MFL","latitude":39.96036,"longitude":-75.1402,"total_activity":9962,"capacity":22,"station_age":"Recent","net_flow":-50,"am_pct_cap":-3.9},{"station_name":"Thompson & Franklin","latitude":39.97183,"longitude":-75.14878,"total_activity":3671,"capacity":4,"station_age":"Recent","net_flow":-11,"am_pct_cap":-60.0},{"station_name":"4th & Arch","latitude":39.95238,"longitude":-75.14728,"total_activity":7699,"capacity":18,"station_age":"Recent","net_flow":-11,"am_pct_cap":-4.3},{"station_name":"48th & Baltimore","latitude":39.94845,"longitude":-75.21807,"total_activity":6048,"capacity":13,"station_age":"Recent","net_flow":-70,"am_pct_cap":-29.2},{"station_name":"Walnut & Rittenhouse","latitude":39.95038,"longitude":-75.17309,"total_activity":20431,"capacity":9,"station_age":"Recent","net_flow":49,"am_pct_cap":9.8},{"station_name":"3rd & Wildey, Liberty Lands Park","latitude":39.96634,"longitude":-75.14222,"total_activity":9723,"capacity":18,"station_age":"Recent","net_flow":263,"am_pct_cap":-14.8},{"station_name":"8th & Chestnut","latitude":39.94974,"longitude":-75.15424,"total_activity":9214,"capacity":15,"station_age":"New","net_flow":-24,"am_pct_cap":23.1},{"station_name":"10th & Cuthbert","latitude":39.95297,"longitude":-75.15614,"total_activity":3722,"capacity":19,"station_age":"New","net_flow":0,"am_pct_cap":7.5},{"station_name":"6th & Girard","latitude":39.97012,"longitude":-75.14666,"total_activity":7207,"capacity":14,"station_age":"Recent","net_flow":-101,"am_pct_cap":-24.0},{"station_name":"8th & Brown","latitude":39.96634,"longitude":-75.15097,"total_activity":2865,"capacity":19,"station_age":"Recent","net_flow":27,"am_pct_cap":-4.1},{"station_name":"Grays Ferry & Pemberton","latitude":39.94431,"longitude":-75.18128,"total_activity":8834,"capacity":13,"station_age":"New","net_flow":-92,"am_pct_cap":-28.8},{"station_name":"52nd St Station, MFL","latitude":39.96,"longitude":-75.2244,"total_activity":2541,"capacity":18,"station_age":"Recent","net_flow":-15,"am_pct_cap":3.7},{"station_name":"54th & City Ave","latitude":39.99667,"longitude":-75.23482,"total_activity":801,"capacity":13,"station_age":"Recent","net_flow":23,"am_pct_cap":15.1},{"station_name":"30th & Reed","latitude":39.93633,"longitude":-75.19447,"total_activity":3104,"capacity":13,"station_age":"Recent","net_flow":8,"am_pct_cap":-16.5},{"station_name":"2nd & George","latitude":39.96727,"longitude":-75.13999,"total_activity":12342,"capacity":18,"station_age":"Recent","net_flow":-118,"am_pct_cap":-15.9},{"station_name":"Broad & Snyder","latitude":39.924,"longitude":-75.16959,"total_activity":8192,"capacity":14,"station_age":"Recent","net_flow":14,"am_pct_cap":-0.1},{"station_name":"12th & Carpenter","latitude":39.93866,"longitude":-75.16351,"total_activity":6521,"capacity":12,"station_age":"Recent","net_flow":-33,"am_pct_cap":-15.0},{"station_name":"21st & Passyunk","latitude":39.92327,"longitude":-75.1821,"total_activity":5778,"capacity":16,"station_age":"Recent","net_flow":-22,"am_pct_cap":-20.1},{"station_name":"21st & Washington","latitude":39.93906,"longitude":-75.17824,"total_activity":18045,"capacity":15,"station_age":"Recent","net_flow":75,"am_pct_cap":-31.5},{"station_name":"4th & Oregon","latitude":39.91551,"longitude":-75.15474,"total_activity":4040,"capacity":15,"station_age":"Recent","net_flow":546,"am_pct_cap":5.3},{"station_name":"American & Oxford","latitude":39.97502,"longitude":-75.14006,"total_activity":9352,"capacity":15,"station_age":"New","net_flow":90,"am_pct_cap":-8.5},{"station_name":"12th & Walnut","latitude":39.949,"longitude":-75.16081,"total_activity":14559,"capacity":18,"station_age":"New","net_flow":75,"am_pct_cap":7.5},{"station_name":"Wynnefield Station","latitude":39.99153,"longitude":-75.22528,"total_activity":520,"capacity":15,"station_age":"New","net_flow":32,"am_pct_cap":-6.6},{"station_name":"57th & Master","latitude":39.97347,"longitude":-75.23491,"total_activity":807,"capacity":14,"station_age":"New","net_flow":27,"am_pct_cap":-13.1},{"station_name":"Fitzwater & Juniper","latitude":39.94167,"longitude":-75.16502,"total_activity":8635,"capacity":16,"station_age":"New","net_flow":-265,"am_pct_cap":-8.9},{"station_name":"American & Berks","latitude":39.9785,"longitude":-75.13911,"total_activity":5696,"capacity":15,"station_age":"New","net_flow":408,"am_pct_cap":9.3},{"station_name":"2nd & Snyder","latitude":39.9216,"longitude":-75.15,"total_activity":5831,"capacity":16,"station_age":"New","net_flow":303,"am_pct_cap":-18.4},{"station_name":"7th & Race, Franklin Square","latitude":39.95508,"longitude":-75.15128,"total_activity":5924,"capacity":10,"station_age":"New","net_flow":90,"am_pct_cap":28.7},{"station_name":"51st & Regent, Kingsessing Library","latitude":39.94201,"longitude":-75.21838,"total_activity":3320,"capacity":11,"station_age":"New","net_flow":6,"am_pct_cap":-20.7},{"station_name":"57th & Westminster","latitude":39.96693,"longitude":-75.23359,"total_activity":1749,"capacity":14,"station_age":"New","net_flow":-9,"am_pct_cap":-3.5},{"station_name":"47th & Lancaster","latitude":39.97115,"longitude":-75.21596,"total_activity":1066,"capacity":15,"station_age":"New","net_flow":-50,"am_pct_cap":-8.3},{"station_name":"54th & Chester","latitude":39.93922,"longitude":-75.22347,"total_activity":1997,"capacity":13,"station_age":"New","net_flow":119,"am_pct_cap":2.2},{"station_name":"Broad & Erie","latitude":40.00924,"longitude":-75.15198,"total_activity":1287,"capacity":16,"station_age":"New","net_flow":-19,"am_pct_cap":1.4},{"station_name":"JFK Blvd at Schuylkill Yards","latitude":39.95619,"longitude":-75.18647,"total_activity":6482,"capacity":10,"station_age":"New","net_flow":-26,"am_pct_cap":40.6},{"station_name":"Ridge & Pensdale, Kendrick Recreation Center","latitude":40.02826,"longitude":-75.21106,"total_activity":810,"capacity":15,"station_age":"New","net_flow":-20,"am_pct_cap":-4.9},{"station_name":"York-Dauphin Station, MFL","latitude":39.9849,"longitude":-75.13255,"total_activity":4717,"capacity":13,"station_age":"New","net_flow":113,"am_pct_cap":-19.2},{"station_name":"58th & Kingsessing","latitude":39.93448,"longitude":-75.22764,"total_activity":805,"capacity":15,"station_age":"New","net_flow":53,"am_pct_cap":-4.0},{"station_name":"Aramingo & Huntingdon, Aramingo Square","latitude":39.97961,"longitude":-75.11844,"total_activity":1616,"capacity":14,"station_age":"New","net_flow":126,"am_pct_cap":-10.8},{"station_name":"57th & Diamond","latitude":39.98707,"longitude":-75.23722,"total_activity":396,"capacity":11,"station_age":"New","net_flow":-14,"am_pct_cap":-7.1},{"station_name":"27th & Girard","latitude":39.97408,"longitude":-75.1801,"total_activity":9098,"capacity":14,"station_age":"New","net_flow":-102,"am_pct_cap":-34.8},{"station_name":"63rd St Station, MFL","latitude":39.96239,"longitude":-75.24522,"total_activity":1205,"capacity":15,"station_age":"New","net_flow":147,"am_pct_cap":-2.8},{"station_name":"Manayunk & Conarroe, Fairview Park","latitude":40.03055,"longitude":-75.21983,"total_activity":507,"capacity":10,"station_age":"New","net_flow":-9,"am_pct_cap":-25.4},{"station_name":"Frankford & Columbia, Palmer Park","latitude":39.97487,"longitude":-75.13286,"total_activity":7009,"capacity":14,"station_age":"New","net_flow":297,"am_pct_cap":-9.2},{"station_name":"Huntingdon & Collins","latitude":39.98451,"longitude":-75.12348,"total_activity":3775,"capacity":13,"station_age":"New","net_flow":137,"am_pct_cap":-14.4},{"station_name":"Allegheny & Richmond","latitude":39.98287,"longitude":-75.10121,"total_activity":1912,"capacity":13,"station_age":"New","net_flow":78,"am_pct_cap":-15.4},{"station_name":"Schuylkill & Wharton","latitude":39.93931,"longitude":-75.20336,"total_activity":3769,"capacity":15,"station_age":"New","net_flow":5,"am_pct_cap":12.9},{"station_name":"Cedar & Cambria, Cohocksink Recreation Center","latitude":39.98421,"longitude":-75.11304,"total_activity":2016,"capacity":13,"station_age":"New","net_flow":102,"am_pct_cap":-13.0},{"station_name":"Lehigh & B, Temple Episcopal Hospital","latitude":39.99033,"longitude":-75.12759,"total_activity":1695,"capacity":15,"station_age":"New","net_flow":105,"am_pct_cap":8.1},{"station_name":"Almond & Indiana","latitude":39.98306,"longitude":-75.10836,"total_activity":2537,"capacity":13,"station_age":"New","net_flow":177,"am_pct_cap":-11.5},{"station_name":"22nd & Hamilton","latitude":39.96305,"longitude":-75.17454,"total_activity":7660,"capacity":4,"station_age":"New","net_flow":-34,"am_pct_cap":-28.3},{"station_name":"Kensington & F","latitude":39.99426,"longitude":-75.11791,"total_activity":1658,"capacity":15,"station_age":"New","net_flow":38,"am_pct_cap":-9.2},{"station_name":"Terrace & Hermit","latitude":40.02155,"longitude":-75.21339,"total_activity":417,"capacity":10,"station_age":"New","net_flow":-1,"am_pct_cap":-3.3},{"station_name":"23rd & Venango","latitude":40.00959,"longitude":-75.16596,"total_activity":650,"capacity":11,"station_age":"New","net_flow":-18,"am_pct_cap":5.1},{"station_name":"Overbrook Station","latitude":39.9906,"longitude":-75.249,"total_activity":511,"capacity":13,"station_age":"New","net_flow":-11,"am_pct_cap":-15.3},{"station_name":"2nd & Market","latitude":39.95009,"longitude":-75.14467,"total_activity":22216,"capacity":24,"station_age":"New","net_flow":52,"am_pct_cap":-4.5},{"station_name":"Broad & Christian East","latitude":39.93995,"longitude":-75.16604,"total_activity":3812,"capacity":5,"station_age":"New","net_flow":-42,"am_pct_cap":-8.6},{"station_name":"6th & S Washington Sq","latitude":39.94628,"longitude":-75.15138,"total_activity":13380,"capacity":19,"station_age":"New","net_flow":-32,"am_pct_cap":21.9},{"station_name":"53rd & Morse","latitude":39.98525,"longitude":-75.2287,"total_activity":131,"capacity":11,"station_age":"New","net_flow":-5,"am_pct_cap":-27.3},{"station_name":"FDR Park","latitude":39.90505,"longitude":-75.17585,"total_activity":3029,"capacity":16,"station_age":"New","net_flow":5,"am_pct_cap":-6.2},{"station_name":"Columbus & Spring Garden","latitude":39.95991,"longitude":-75.13696,"total_activity":8289,"capacity":16,"station_age":"New","net_flow":-3,"am_pct_cap":-8.4},{"station_name":"60th & Columbia","latitude":39.98139,"longitude":-75.24036,"total_activity":452,"capacity":15,"station_age":"New","net_flow":0,"am_pct_cap":-4.5},{"station_name":"4th & Lombard","latitude":39.9428,"longitude":-75.14887,"total_activity":4772,"capacity":8,"station_age":"New","net_flow":-8,"am_pct_cap":-39.3},{"station_name":"Moyamensing & Bigler","latitude":39.91486,"longitude":-75.17691,"total_activity":528,"capacity":5,"station_age":"New","net_flow":18,"am_pct_cap":9.0},{"station_name":"63rd & Buist","latitude":39.92232,"longitude":-75.22694,"total_activity":379,"capacity":12,"station_age":"New","net_flow":3,"am_pct_cap":-19.0},{"station_name":"70th & Elmwood","latitude":39.91751,"longitude":-75.23722,"total_activity":486,"capacity":13,"station_age":"New","net_flow":28,"am_pct_cap":1.2},{"station_name":"69th & Guyer, James Finnegan Playground","latitude":39.91532,"longitude":-75.23281,"total_activity":347,"capacity":13,"station_age":"New","net_flow":19,"am_pct_cap":7.7},{"station_name":"20th & Sansom","latitude":39.95135,"longitude":-75.17391,"total_activity":10735,"capacity":21,"station_age":"New","net_flow":-39,"am_pct_cap":2.4},{"station_name":"Germantown & St Paul","latitude":40.01944,"longitude":-75.15584,"total_activity":467,"capacity":9,"station_age":"New","net_flow":21,"am_pct_cap":1.4},{"station_name":"53rd & Poplar","latitude":39.97031,"longitude":-75.22688,"total_activity":471,"capacity":9,"station_age":"New","net_flow":9,"am_pct_cap":-1.2},{"station_name":"18th & Pike","latitude":40.01309,"longitude":-75.15714,"total_activity":336,"capacity":11,"station_age":"New","net_flow":-6,"am_pct_cap":-17.3},{"station_name":"19th & Fairmount","latitude":39.96731,"longitude":-75.16902,"total_activity":3185,"capacity":8,"station_age":"New","net_flow":-1,"am_pct_cap":-51.0},{"station_name":"Snyder & Dorrance","latitude":39.92525,"longitude":-75.1769,"total_activity":1974,"capacity":13,"station_age":"New","net_flow":42,"am_pct_cap":-16.1},{"station_name":"10th & Phillies","latitude":39.90763,"longitude":-75.16648,"total_activity":2752,"capacity":21,"station_age":"New","net_flow":-28,"am_pct_cap":4.6},{"station_name":"22nd & Spruce","latitude":39.94868,"longitude":-75.1781,"total_activity":9069,"capacity":16,"station_age":"New","net_flow":-47,"am_pct_cap":-16.2},{"station_name":"65th & Woodland","latitude":39.92535,"longitude":-75.23422,"total_activity":67,"capacity":13,"station_age":"New","net_flow":-5,"am_pct_cap":-15.4},{"station_name":"Bryn Mawr & City Ave","latitude":39.99897,"longitude":-75.23062,"total_activity":268,"capacity":3,"station_age":"New","net_flow":-4,"am_pct_cap":-56.0},{"station_name":"23rd & Market","latitude":39.95427,"longitude":-75.17758,"total_activity":14155,"capacity":25,"station_age":"New","net_flow":-45,"am_pct_cap":29.3},{"station_name":"17th & Sansom","latitude":39.95081,"longitude":-75.16953,"total_activity":4667,"capacity":19,"station_age":"New","net_flow":-21,"am_pct_cap":28.2},{"station_name":"24th & Sansom","latitude":39.95197,"longitude":-75.17943,"total_activity":3040,"capacity":8,"station_age":"New","net_flow":-26,"am_pct_cap":29.0},{"station_name":"Water & Snyder","latitude":39.92133,"longitude":-75.1474,"total_activity":781,"capacity":7,"station_age":"New","net_flow":17,"am_pct_cap":-18.6},{"station_name":"Wissahickon Transportation Center","latitude":40.01516,"longitude":-75.20717,"total_activity":1219,"capacity":20,"station_age":"New","net_flow":-11,"am_pct_cap":-8.0},{"station_name":"Fairmount & Delaware","latitude":39.96094,"longitude":-75.1373,"total_activity":422,"capacity":5,"station_age":"New","net_flow":-4,"am_pct_cap":-27.4},{"station_name":"8th & Christian","latitude":39.9385,"longitude":-75.15583,"total_activity":1828,"capacity":10,"station_age":"New","net_flow":18,"am_pct_cap":-33.4},{"station_name":"62nd & Woodland","latitude":39.92866,"longitude":-75.22984,"total_activity":111,"capacity":15,"station_age":"New","net_flow":5,"am_pct_cap":-20.0},{"station_name":"Kelly Drive & Sedgley","latitude":39.96931,"longitude":-75.1841,"total_activity":2683,"capacity":21,"station_age":"New","net_flow":3,"am_pct_cap":-5.4},{"station_name":"13th & Oregon","latitude":39.91632,"longitude":-75.16948,"total_activity":236,"capacity":5,"station_age":"New","net_flow":2,"am_pct_cap":-20.0},{"station_name":"3rd & Lehigh","latitude":39.99155,"longitude":-75.13719,"total_activity":167,"capacity":13,"station_age":"New","net_flow":-9,"am_pct_cap":6.6},{"station_name":"Huntingdon & Fairhill","latitude":39.99071,"longitude":-75.1416,"total_activity":60,"capacity":11,"station_age":"New","net_flow":-6,"am_pct_cap":-3.0},{"station_name":"30th Street Station South","latitude":39.9546,"longitude":-75.18243,"total_activity":2294,"capacity":21,"station_age":"New","net_flow":80,"am_pct_cap":38.1},{"station_name":"Wayne Junction","latitude":40.02282,"longitude":-75.15927,"total_activity":3,"capacity":14,"station_age":"New","net_flow":-1,"am_pct_cap":NaN}],"top_od":[{"origin":"University City Station","destination":"23rd & South","trips":1338,"avg_duration_min":7.1},{"origin":"15th & Spruce","destination":"Broad & Carpenter","trips":1009,"avg_duration_min":6.8},{"origin":"University City Station","destination":"21st & Catharine","trips":906,"avg_duration_min":10.0},{"origin":"34th & Spruce","destination":"23rd & South","trips":881,"avg_duration_min":6.2},{"origin":"21st & Catharine","destination":"University City Station","trips":831,"avg_duration_min":8.0},{"origin":"25th & Locust","destination":"University City Station","trips":808,"avg_duration_min":6.8},{"origin":"Dornsife Center","destination":"33rd & Market","trips":805,"avg_duration_min":5.3},{"origin":"15th & Kitty Hawk","destination":"Broad & Pattison, BSL","trips":784,"avg_duration_min":8.6},{"origin":"Broad & Pattison, BSL","destination":"15th & Kitty Hawk","trips":774,"avg_duration_min":12.4},{"origin":"University City Station","destination":"25th & Locust","trips":764,"avg_duration_min":7.3},{"origin":"4th & Bainbridge","destination":"15th & Spruce","trips":756,"avg_duration_min":9.8},{"origin":"36th & Sansom","destination":"23rd & Chestnut","trips":665,"avg_duration_min":8.3}],"weekend_split":[{"is_weekend":0,"avg_daily_trips":4340.0,"avg_dur":14.9},{"is_weekend":1,"avg_daily_trips":3658.0,"avg_dur":18.3}],"casual_by_daytype":[{"is_weekend":0,"pct_casual":9.1},{"is_weekend":1,"pct_casual":20.3}],"cleaning":[{"rule":"Round trips under 3 minutes","rows_removed":41792,"note":"Undocked and redocked straight away - faulty bike, not a journey"},{"rule":"Trip length at the 24 hour cap","rows_removed":1193,"note":"Bikes not returned properly rather than real rides"},{"rule":"Unparseable start time","rows_removed":0,"note":"Timestamp matched neither published format"}]};
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const tt = $("#tt");
+const fmt = n => Number(n).toLocaleString("en-US");
+const fmt1 = n => Number(n).toFixed(1);
+const svgEl = (t, a = {}) => {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", t);
+  for (const k in a) e.setAttribute(k, a[k]);
+  return e;
+};
+function showTT(evt, html) {
+  tt.innerHTML = html;
+  tt.style.opacity = 1;
+  const pad = 14, w = tt.offsetWidth, h = tt.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY - h - pad;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+  if (y < 8) y = evt.clientY + pad;
+  tt.style.left = x + "px";
+  tt.style.top = y + "px";
+}
+const hideTT = () => { tt.style.opacity = 0; };
+function hoverable(node, html) {
+  node.addEventListener("mousemove", e => showTT(e, html));
+  node.addEventListener("mouseleave", hideTT);
+}
+/* a plain-text view of every chart, for anyone who can't read the colours */
+function addTable(containerSel, cols, rows) {
+  const host = $(containerSel).parentElement;
+  const btn = document.createElement("button");
+  btn.className = "datatoggle";
+  btn.textContent = "Show the numbers";
+  const tbl = document.createElement("table");
+  tbl.className = "dv hidden";
+  tbl.innerHTML =
+    "<thead><tr>" + cols.map(c => `<th class="${c.n ? "n" : ""}">${c.label}</th>`).join("") + "</tr></thead>" +
+    "<tbody>" + rows.map(r => "<tr>" + r.map((v, i) =>
+      `<td class="${cols[i].n ? "n" : ""}">${v}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  btn.onclick = () => {
+    tbl.classList.toggle("hidden");
+    btn.textContent = tbl.classList.contains("hidden") ? "Show the numbers" : "Hide the numbers";
+  };
+  host.appendChild(btn);
+  host.appendChild(tbl);
+}
+
+/* ---------- KPI tiles ---------- */
+(function () {
+  const k = DATA.kpi;
+  const tiles = [
+    [fmt(k.total_trips), "trips in the year"],
+    [fmt(k.trips_per_day), "trips on an average day"],
+    [fmt1(k.avg_duration_min) + " min", "average trip length"],
+    [fmt1(k.pct_electric) + "%", "taken on an e-bike"],
+    [fmt(k.stations_used), "stations in use"],
+  ];
+  $("#kpis").innerHTML = tiles.map(t =>
+    `<div class="kpi"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("");
+})();
+
+/* ---------- monthly bars ---------- */
+(function () {
+  const d = DATA.monthly, W = 1080, H = 260, L = 54, R = 10, T = 14, B = 34;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => x.trips)) * 1.08;
+  const bw = iw / d.length * 0.62;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 9, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4 / 1000) + "k";
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+
+  d.forEach((m, i) => {
+    const x = L + iw * (i + 0.5) / d.length - bw / 2;
+    const h = ih * m.trips / max;
+    const r = svgEl("rect", { x, y: T + ih - h, width: bw, height: h, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${m.month_name} ${m.year}</b><br><span class="r">${fmt(m.trips)} trips</span>`);
+    svg.appendChild(r);
+    const t = svgEl("text", { x: x + bw / 2, y: H - 12, "text-anchor": "middle", class: "ax" });
+    t.textContent = m.month_name.slice(0, 3);
+    svg.appendChild(t);
+  });
+  $("#monthly").appendChild(svg);
+
+  const peak = d.reduce((a, b) => a.trips > b.trips ? a : b);
+  const low = d.reduce((a, b) => a.trips < b.trips ? a : b);
+  $("#monthlyTake").innerHTML =
+    `<strong>${peak.month_name}</strong> ran at ${fmt(peak.trips)} trips against ` +
+    `<strong>${low.month_name}</strong>'s ${fmt(low.trips)} - a ` +
+    `${(peak.trips / low.trips).toFixed(1)}x swing. Any staffing or rebalancing plan built on an annual ` +
+    `average will be wrong for most of the year.`;
+  addTable("#monthly",
+    [{ label: "Month" }, { label: "Trips", n: 1 }],
+    d.map(m => [m.month_name + " " + m.year, fmt(m.trips)]));
+})();
+
+/* ---------- hour-of-day lines ---------- */
+(function () {
+  const d = DATA.hourly, W = 520, H = 250, L = 44, R = 14, T = 14, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => Math.max(x.weekday, x.weekend))) * 1.1;
+  const X = h => L + iw * h / 23;
+  const Y = v => T + ih - ih * v / max;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 8, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4);
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+
+  [[ "weekday", "var(--series-1)" ], [ "weekend", "var(--series-2)" ]].forEach(([key, col]) => {
+    const pts = d.map(x => `${X(x.start_hour)},${Y(x[key])}`).join(" ");
+    svg.appendChild(svgEl("polyline", {
+      points: pts, fill: "none", stroke: col, "stroke-width": 2,
+      "stroke-linejoin": "round", "stroke-linecap": "round"
+    }));
+  });
+
+  [0, 6, 9, 12, 15, 18, 21].forEach(h => {
+    const t = svgEl("text", { x: X(h), y: H - 10, "text-anchor": "middle", class: "ax" });
+    t.textContent = h === 0 ? "12am" : h === 12 ? "12pm" : h > 12 ? (h - 12) + "pm" : h + "am";
+    svg.appendChild(t);
+  });
+
+  const cross = svgEl("line", { y1: T, y2: T + ih, stroke: "var(--text-tertiary)", "stroke-width": 1, opacity: 0 });
+  svg.appendChild(cross);
+  const hit = svgEl("rect", { x: L, y: T, width: iw, height: ih, fill: "transparent" });
+  hit.addEventListener("mousemove", e => {
+    const bb = svg.getBoundingClientRect();
+    const hx = Math.round(((e.clientX - bb.left) / bb.width * W - L) / iw * 23);
+    const h = Math.max(0, Math.min(23, hx));
+    cross.setAttribute("x1", X(h)); cross.setAttribute("x2", X(h)); cross.setAttribute("opacity", 0.45);
+    const row = d[h];
+    showTT(e, `<b>${h}:00</b><br><span class="r">Weekday ${fmt1(row.weekday)} · Weekend ${fmt1(row.weekend)}</span>`);
+  });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); hideTT(); });
+  svg.appendChild(hit);
+  $("#hourly").appendChild(svg);
+
+  const pw = d.reduce((a, b) => a.weekday > b.weekday ? a : b);
+  const pe = d.reduce((a, b) => a.weekend > b.weekend ? a : b);
+  $("#hourlyTake").innerHTML =
+    `Weekdays peak at <strong>${pw.start_hour}:00</strong>, and the evening peak is bigger than the ` +
+    `morning one. Weekends have no commute shape at all - a single slow hump topping out at ` +
+    `<strong>${pe.start_hour}:00</strong>. Two different products sharing one fleet.`;
+  addTable("#hourly",
+    [{ label: "Hour" }, { label: "Weekday", n: 1 }, { label: "Weekend", n: 1 }],
+    d.map(x => [x.start_hour + ":00", fmt1(x.weekday), fmt1(x.weekend)]));
+})();
+
+/* ---------- weekday x hour heatmap ---------- */
+(function () {
+  const d = DATA.heatmap, W = 520, H = 250, L = 42, R = 10, T = 12, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const cw = iw / 24, chh = ih / 7;
+  const max = Math.max(...d.map(x => x.avg_trips_per_day));
+  const ramp = ["var(--seq-100)", "var(--seq-200)", "var(--seq-300)", "var(--seq-400)",
+                "var(--seq-500)", "var(--seq-600)", "var(--seq-700)"];
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  d.forEach(c => {
+    const row = days.indexOf(c.weekday_name);
+    if (row < 0) return;
+    const v = c.avg_trips_per_day / max;
+    const col = ramp[Math.min(ramp.length - 1, Math.floor(Math.pow(v, 0.65) * ramp.length))];
+    const r = svgEl("rect", {
+      x: L + c.start_hour * cw + 1, y: T + row * chh + 1,
+      width: cw - 2, height: chh - 2, rx: 2, fill: col
+    });
+    hoverable(r, `<b>${c.weekday_name} ${c.start_hour}:00</b><br>` +
+                 `<span class="r">${fmt1(c.avg_trips_per_day)} trips on an average day</span>`);
+    svg.appendChild(r);
+  });
+  days.forEach((dy, i) => {
+    const t = svgEl("text", { x: L - 8, y: T + i * chh + chh / 2 + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = dy.slice(0, 3);
+    svg.appendChild(t);
+  });
+  [0, 6, 12, 18, 23].forEach(h => {
+    const t = svgEl("text", { x: L + h * cw + cw / 2, y: H - 10, "text-anchor": "middle", class: "ax" });
+    t.textContent = h === 0 ? "12am" : h === 12 ? "12pm" : h > 12 ? (h - 12) + "pm" : h + "am";
+    svg.appendChild(t);
+  });
+  $("#heat").appendChild(svg);
+
+  const busiest = d.reduce((a, b) => a.avg_trips_per_day > b.avg_trips_per_day ? a : b);
+  $("#heatTake").innerHTML =
+    `The busiest single cell of the week is <strong>${busiest.weekday_name} at ` +
+    `${busiest.start_hour}:00</strong>. Weekday mornings and evenings form two solid bands; ` +
+    `Saturday and Sunday are one wide block through the middle of the day.`;
+  addTable("#heat",
+    [{ label: "Day" }, { label: "Hour" }, { label: "Avg trips", n: 1 }],
+    d.filter(x => x.avg_trips_per_day > 0)
+     .sort((a, b) => b.avg_trips_per_day - a.avg_trips_per_day).slice(0, 25)
+     .map(x => [x.weekday_name, x.start_hour + ":00", fmt1(x.avg_trips_per_day)]));
+})();
+
+/* ---------- imbalance diverging bars ---------- */
+(function () {
+  const rows = [...DATA.drain].sort((a, b) => a.pct_cap - b.pct_cap).slice(0, 8)
+    .concat([...DATA.fill].sort((a, b) => b.pct_cap - a.pct_cap).slice(0, 8));
+  const W = 1080, rowH = 26, T = 24, B = 26;
+  const H = T + rows.length * rowH + B;
+  const mid = 470, span = 330;
+  const max = Math.max(...rows.map(r => Math.abs(r.pct_cap)));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  svg.appendChild(svgEl("line", { x1: mid, x2: mid, y1: T - 6, y2: T + rows.length * rowH, stroke: "var(--border)" }));
+
+  rows.forEach((r, i) => {
+    const y = T + i * rowH;
+    const w = Math.abs(r.pct_cap) / max * span;
+    const neg = r.pct_cap < 0;
+    const rect = svgEl("rect", {
+      x: neg ? mid - w : mid, y: y + 4, width: w, height: rowH - 11, rx: 4,
+      fill: neg ? "var(--neg)" : "var(--pos)"
+    });
+    hoverable(rect,
+      `<b>${r.station_name}</b><br><span class="r">${r.capacity} docks · ` +
+      `${r.net_per_day > 0 ? "+" : ""}${fmt1(r.net_per_day)} bikes per weekday morning<br>` +
+      `${fmt1(Math.abs(r.pct_cap))}% of capacity ${neg ? "lost" : "gained"}</span>`);
+    svg.appendChild(rect);
+
+    const nm = svgEl("text", {
+      x: neg ? mid - w - 10 : mid + w + 10, y: y + rowH / 2 + 1,
+      "text-anchor": neg ? "end" : "start", class: "axlab"
+    });
+    nm.textContent = r.station_name.length > 34 ? r.station_name.slice(0, 33) + "…" : r.station_name;
+    svg.appendChild(nm);
+
+    const val = svgEl("text", {
+      x: neg ? mid - 8 : mid + 8, y: y + rowH / 2 + 1,
+      "text-anchor": neg ? "end" : "start", class: "dlabel"
+    });
+    val.textContent = (neg ? "" : "+") + Math.round(r.pct_cap) + "%";
+    svg.appendChild(val);
+  });
+  $("#imbalance").appendChild(svg);
+
+  const worst = rows[0], best = rows[rows.length - 1];
+  $("#imbTake").innerHTML =
+    `<strong>${worst.station_name}</strong> loses ${fmt1(Math.abs(worst.pct_cap))}% of its docks' worth of ` +
+    `bikes every weekday morning, while <strong>${best.station_name}</strong> gains ` +
+    `${fmt1(best.pct_cap)}%. These are not random: the draining stations sit in South and West ` +
+    `Philadelphia neighbourhoods, and the filling ones are the hospital, the university and the ` +
+    `office district. That is one directional flow, repeated every working day, and it is the ` +
+    `single clearest thing a rebalancing van should be told about.`;
+  addTable("#imbalance",
+    [{ label: "Station" }, { label: "Docks", n: 1 }, { label: "Net bikes 7-9am", n: 1 }, { label: "% of capacity", n: 1 }],
+    rows.map(r => [r.station_name, r.capacity,
+      (r.net_per_day > 0 ? "+" : "") + fmt1(r.net_per_day),
+      (r.pct_cap > 0 ? "+" : "") + fmt1(r.pct_cap) + "%"]));
+})();
+
+/* ---------- station map ---------- */
+(function () {
+  const d = DATA.stations_geo, W = 1080, H = 540, P = 30;
+  const lats = d.map(s => +s.latitude), lons = d.map(s => +s.longitude);
+  const la0 = Math.min(...lats), la1 = Math.max(...lats);
+  const lo0 = Math.min(...lons), lo1 = Math.max(...lons);
+  const sx = (W - 2 * P) / (lo1 - lo0), sy = (H - 2 * P) / (la1 - la0);
+  const s = Math.min(sx, sy);
+  const ox = P + ((W - 2 * P) - (lo1 - lo0) * s) / 2;
+  const oy = P + ((H - 2 * P) - (la1 - la0) * s) / 2;
+  const X = lo => ox + (lo - lo0) * s;
+  const Y = la => oy + (la1 - la) * s;
+  const maxAct = Math.max(...d.map(x => x.total_activity));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  // Morning imbalance as a share of capacity, clamped at 40% either way so a
+  // couple of extreme stations don't flatten the rest of the scale.
+  const CLAMP = 40;
+  const colourFor = p => {
+    if (p === null || p === undefined || Number.isNaN(+p)) return "var(--mid)";
+    const t = Math.max(-1, Math.min(1, +p / CLAMP));
+    if (Math.abs(t) < 0.15) return "var(--mid)";
+    return t < 0 ? "var(--neg)" : "var(--pos)";
+  };
+
+  [...d].sort((a, b) => b.total_activity - a.total_activity).forEach(st => {
+    const r = 3 + 13 * Math.sqrt(st.total_activity / maxAct);
+    const p = st.am_pct_cap;
+    const strong = p !== null && !Number.isNaN(+p) ? Math.min(1, Math.abs(+p) / CLAMP) : 0;
+    const c = svgEl("circle", {
+      cx: X(+st.longitude), cy: Y(+st.latitude), r,
+      fill: colourFor(p), "fill-opacity": (0.35 + 0.55 * strong).toFixed(2),
+      stroke: "var(--surface-1)", "stroke-width": 2
+    });
+    const pTxt = (p === null || Number.isNaN(+p)) ? "not known"
+               : `${+p > 0 ? "+" : ""}${fmt1(p)}% of its docks`;
+    hoverable(c, `<b>${st.station_name}</b><br><span class="r">` +
+      `${fmt(st.total_activity)} trips · ${st.capacity ?? "?"} docks · ${st.station_age}<br>` +
+      `Morning 7-9am change: ${pTxt}</span>`);
+    svg.appendChild(c);
+  });
+  $("#map").appendChild(svg);
+
+  const busiest = d.reduce((a, b) => a.total_activity > b.total_activity ? a : b);
+  const drains = d.filter(x => +x.am_pct_cap < -15).length;
+  const fills = d.filter(x => +x.am_pct_cap > 15).length;
+  $("#mapTake").innerHTML =
+    `The colours sort themselves into a shape: a blue band through Center City and University City - ` +
+    `where the offices, the hospitals and the campuses are - with red residential neighbourhoods ` +
+    `wrapped around it. <strong>${drains} stations</strong> lose more than 15% of their docks' worth ` +
+    `of bikes on a weekday morning and <strong>${fills}</strong> gain more than that. Activity is ` +
+    `concentrated too: <strong>${busiest.station_name}</strong> alone handles ` +
+    `${fmt(busiest.total_activity)} trips, while the outer stations - nearly all recent additions - ` +
+    `sit much quieter.`;
+  addTable("#map",
+    [{ label: "Station" }, { label: "Trips", n: 1 }, { label: "Docks", n: 1 },
+     { label: "Age" }, { label: "Morning change", n: 1 }],
+    [...d].sort((a, b) => b.total_activity - a.total_activity).slice(0, 20)
+      .map(x => [x.station_name, fmt(x.total_activity), x.capacity ?? "", x.station_age,
+        (x.am_pct_cap === null || Number.isNaN(+x.am_pct_cap)) ? "" :
+          ((+x.am_pct_cap > 0 ? "+" : "") + fmt1(x.am_pct_cap) + "%")]));
+})();
+
+/* ---------- busiest stations ---------- */
+(function () {
+  const d = DATA.top_stations.slice(0, 10), W = 520, rowH = 25, T = 6;
+  const H = T + d.length * rowH + 6, L = 190, R = 50;
+  const max = Math.max(...d.map(x => x.total_activity));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  d.forEach((st, i) => {
+    const y = T + i * rowH;
+    const w = (W - L - R) * st.total_activity / max;
+    const r = svgEl("rect", { x: L, y: y + 4, width: w, height: rowH - 10, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${st.station_name}</b><br><span class="r">${fmt(st.departures)} out · ` +
+      `${fmt(st.arrivals)} in · ${st.capacity ?? "?"} docks</span>`);
+    svg.appendChild(r);
+    const nm = svgEl("text", { x: L - 10, y: y + rowH / 2 + 1, "text-anchor": "end", class: "axlab" });
+    nm.textContent = st.station_name.length > 26 ? st.station_name.slice(0, 25) + "…" : st.station_name;
+    svg.appendChild(nm);
+    const v = svgEl("text", { x: L + w + 8, y: y + rowH / 2 + 1, class: "dlabel" });
+    v.textContent = Math.round(st.total_activity / 1000) + "k";
+    svg.appendChild(v);
+  });
+  $("#topst").appendChild(svg);
+  $("#topTake").innerHTML =
+    `<strong>${d[0].station_name}</strong> is the busiest in the system at ${fmt(d[0].total_activity)} ` +
+    `trips on ${d[0].capacity} docks. Every station in this top ten is an established one - not a ` +
+    `single recent opening appears.`;
+  addTable("#topst",
+    [{ label: "Station" }, { label: "Out", n: 1 }, { label: "In", n: 1 }, { label: "Total", n: 1 }],
+    d.map(x => [x.station_name, fmt(x.departures), fmt(x.arrivals), fmt(x.total_activity)]));
+})();
+
+/* ---------- cohort ---------- */
+(function () {
+  const d = DATA.cohort, W = 520, H = 230, L = 54, R = 16, T = 14, B = 44;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => x.trips_per_station_per_day)) * 1.18;
+  const bw = iw / d.length * 0.5;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 8, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4);
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+
+  d.forEach((c, i) => {
+    const x = L + iw * (i + 0.5) / d.length - bw / 2;
+    const h = ih * c.trips_per_station_per_day / max;
+    const r = svgEl("rect", { x, y: T + ih - h, width: bw, height: h, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${c.station_age} stations</b><br><span class="r">${c.stations} stations · ` +
+      `${fmt(c.trips)} trips<br>${fmt1(c.trips_per_station_per_day)} trips per station per day<br>` +
+      `average ${fmt1(c.avg_capacity)} docks</span>`);
+    svg.appendChild(r);
+    const v = svgEl("text", { x: x + bw / 2, y: T + ih - h - 8, "text-anchor": "middle", class: "dlabel" });
+    v.textContent = fmt1(c.trips_per_station_per_day);
+    svg.appendChild(v);
+    const t1 = svgEl("text", { x: x + bw / 2, y: H - 24, "text-anchor": "middle", class: "axlab" });
+    t1.textContent = c.station_age;
+    svg.appendChild(t1);
+    const t2 = svgEl("text", { x: x + bw / 2, y: H - 10, "text-anchor": "middle", class: "ax" });
+    t2.textContent = c.stations + " stations";
+    svg.appendChild(t2);
+  });
+  $("#cohort").appendChild(svg);
+
+  const est = d.find(x => x.station_age === "Established"), nw = d.find(x => x.station_age === "New");
+  $("#cohortTake").innerHTML =
+    `A station opened in the last two years does <strong>${fmt1(nw.trips_per_station_per_day)}</strong> ` +
+    `trips a day against <strong>${fmt1(est.trips_per_station_per_day)}</strong> for the original core - ` +
+    `roughly ${(est.trips_per_station_per_day / nw.trips_per_station_per_day).toFixed(1)} times less. ` +
+    `Some of that is simply being newer and less known, and some is being further out. Worth watching ` +
+    `rather than panicking over, but the expansion is not paying for itself yet.`;
+  addTable("#cohort",
+    [{ label: "Cohort" }, { label: "Stations", n: 1 }, { label: "Trips", n: 1 },
+     { label: "Per station per day", n: 1 }, { label: "Avg docks", n: 1 }],
+    d.map(c => [c.station_age, c.stations, fmt(c.trips),
+      fmt1(c.trips_per_station_per_day), fmt1(c.avg_capacity)]));
+})();
+
+/* ---------- duration ---------- */
+(function () {
+  const d = DATA.duration, W = 520, H = 230, L = 50, R = 14, T = 14, B = 40;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => x.trips)) * 1.1;
+  const bw = iw / d.length * 0.62;
+  const total = d.reduce((a, b) => a + b.trips, 0);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 8, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4 / 1000) + "k";
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+  d.forEach((b, i) => {
+    const x = L + iw * (i + 0.5) / d.length - bw / 2;
+    const h = ih * b.trips / max;
+    const r = svgEl("rect", { x, y: T + ih - h, width: bw, height: h, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${b.duration_bucket}</b><br><span class="r">${fmt(b.trips)} trips · ` +
+      `${(100 * b.trips / total).toFixed(1)}%</span>`);
+    svg.appendChild(r);
+    const t = svgEl("text", { x: x + bw / 2, y: H - 16, "text-anchor": "middle", class: "ax",
+      transform: `rotate(-32 ${x + bw / 2} ${H - 16})` });
+    t.textContent = b.duration_bucket.replace(" min", "");
+    svg.appendChild(t);
+  });
+  $("#dur").appendChild(svg);
+  const short = d.filter(b => ["00-05 min", "05-10 min", "10-15 min"].includes(b.duration_bucket))
+                 .reduce((a, b) => a + b.trips, 0);
+  $("#durTake").innerHTML =
+    `<strong>${Math.round(100 * short / total)}%</strong> of all trips finish inside 15 minutes. ` +
+    `This is transport, not recreation - people are crossing town, not going for a ride.`;
+  addTable("#dur",
+    [{ label: "Duration" }, { label: "Trips", n: 1 }, { label: "Share", n: 1 }],
+    d.map(b => [b.duration_bucket, fmt(b.trips), (100 * b.trips / total).toFixed(1) + "%"]));
+})();
+
+/* ---------- pass mix ---------- */
+(function () {
+  const d = DATA.pass_mix.filter(x => x.passholder_type && x.passholder_type !== "nan");
+  const total = d.reduce((a, b) => a + b.trips, 0);
+  const W = 520, H = 70, L = 0;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const cols = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--seq-200)"];
+  let x = 0;
+  d.forEach((p, i) => {
+    const w = (W - (d.length - 1) * 2) * p.trips / total;
+    const r = svgEl("rect", { x, y: 10, width: w, height: 30, rx: 4, fill: cols[i % cols.length] });
+    hoverable(r, `<b>${p.passholder_type}</b><br><span class="r">${fmt(p.trips)} trips · ` +
+      `${(100 * p.trips / total).toFixed(1)}%</span>`);
+    svg.appendChild(r);
+    if (w > 78) {
+      const t = svgEl("text", { x: x + w / 2, y: 58, "text-anchor": "middle", class: "axlab" });
+      t.textContent = `${p.passholder_type} ${(100 * p.trips / total).toFixed(0)}%`;
+      svg.appendChild(t);
+    }
+    x += w + 2;
+  });
+  $("#pass").appendChild(svg);
+
+  // Every segment gets a name somewhere, including the thin ones.
+  const leg = document.createElement("div");
+  leg.className = "legend";
+  leg.style.marginTop = "6px";
+  leg.innerHTML = d.map((p, i) =>
+    `<span><i style="background:${cols[i % cols.length]}"></i>${p.passholder_type} ` +
+    `${(100 * p.trips / total).toFixed(1)}%</span>`).join("");
+  $("#pass").appendChild(leg);
+
+  const cas = DATA.casual_by_daytype;
+  const wd = cas.find(c => c.is_weekend === 0), we = cas.find(c => c.is_weekend === 1);
+  const members = d.filter(p => p.passholder_type.startsWith("Indego")).reduce((a, b) => a + b.trips, 0);
+  $("#passTake").innerHTML =
+    `<strong>${Math.round(100 * members / total)}%</strong> of trips come from pass holders, so this is ` +
+    `a commuter system first. Casual riders go from ${fmt1(wd.pct_casual)}% of weekday trips to ` +
+    `${fmt1(we.pct_casual)}% at weekends - more than double, which is the visitor and leisure crowd ` +
+    `showing up.`;
+  addTable("#pass",
+    [{ label: "Pass type" }, { label: "Trips", n: 1 }, { label: "Share", n: 1 }],
+    d.map(p => [p.passholder_type, fmt(p.trips), (100 * p.trips / total).toFixed(1) + "%"]));
+})();
+
+/* ---------- theme ---------- */
+(function () {
+  const btn = $("#themeBtn"), root = document.documentElement;
+  const sys = matchMedia("(prefers-color-scheme: dark)").matches;
+  root.setAttribute("data-theme", sys ? "dark" : "light");
+  const sync = () => btn.textContent = root.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode";
+  sync();
+  btn.onclick = () => {
+    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    sync();
+  };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,4 @@
+station_age,stations,trips,trips_per_station,trips_per_station_per_day,avg_days_open,avg_capacity
+Established,165,1006180.0,6098.0,16.7,365.0,19.2
+New,79,131892.0,1670.0,7.1,235.0,13.4
+Recent,78,320329.0,4107.0,11.3,365.0,16.8

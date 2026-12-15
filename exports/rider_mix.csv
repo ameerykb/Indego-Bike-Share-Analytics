@@ -1,0 +1,107 @@
+year,month_num,month_name,season,passholder_type,bike_type,trips,avg_duration_min
+2025,10,October,Autumn,,electric,13,25.5
+2025,10,October,Autumn,,standard,4,33.5
+2025,10,October,Autumn,Day Pass,electric,2911,36.0
+2025,10,October,Autumn,Day Pass,standard,1703,33.5
+2025,10,October,Autumn,Indego30,electric,48506,13.3
+2025,10,October,Autumn,Indego30,standard,29914,17.9
+2025,10,October,Autumn,Indego365,electric,38419,11.8
+2025,10,October,Autumn,Indego365,standard,14457,12.3
+2025,10,October,Autumn,Walk-up,electric,8027,29.0
+2025,10,October,Autumn,Walk-up,standard,2402,28.7
+2025,11,November,Autumn,Day Pass,electric,2235,43.8
+2025,11,November,Autumn,Day Pass,standard,1097,48.9
+2025,11,November,Autumn,Indego30,electric,35167,13.0
+2025,11,November,Autumn,Indego30,standard,18255,17.7
+2025,11,November,Autumn,Indego365,electric,30474,11.8
+2025,11,November,Autumn,Indego365,standard,11126,12.0
+2025,11,November,Autumn,Walk-up,electric,5559,29.8
+2025,11,November,Autumn,Walk-up,standard,1501,33.1
+2025,12,December,Winter,Day Pass,electric,496,38.6
+2025,12,December,Winter,Day Pass,standard,144,26.0
+2025,12,December,Winter,Indego30,electric,22256,12.3
+2025,12,December,Winter,Indego30,standard,9385,19.0
+2025,12,December,Winter,Indego365,electric,23171,11.5
+2025,12,December,Winter,Indego365,standard,7408,12.0
+2025,12,December,Winter,Walk-up,electric,2100,22.4
+2025,12,December,Winter,Walk-up,standard,417,21.6
+2026,1,January,Winter,Day Pass,electric,345,38.5
+2026,1,January,Winter,Day Pass,standard,242,31.8
+2026,1,January,Winter,Indego30,electric,18425,12.8
+2026,1,January,Winter,Indego30,standard,7572,19.8
+2026,1,January,Winter,Indego365,electric,20868,11.7
+2026,1,January,Winter,Indego365,standard,6995,12.4
+2026,1,January,Winter,Walk-up,electric,1558,21.5
+2026,1,January,Winter,Walk-up,standard,328,20.7
+2026,2,February,Winter,Walk-up,standard,375,25.5
+2026,2,February,Winter,,standard,1,57.0
+2026,2,February,Winter,Day Pass,electric,273,43.6
+2026,2,February,Winter,Day Pass,standard,200,30.8
+2026,2,February,Winter,Indego30,electric,14288,13.1
+2026,2,February,Winter,Indego30,standard,6435,21.9
+2026,2,February,Winter,Indego365,electric,17916,12.1
+2026,2,February,Winter,Indego365,standard,5404,13.2
+2026,2,February,Winter,Walk-up,electric,1497,24.2
+2026,3,March,Spring,,electric,87,31.2
+2026,3,March,Spring,,standard,9,21.6
+2026,3,March,Spring,Day Pass,electric,2041,43.9
+2026,3,March,Spring,Day Pass,standard,1129,34.2
+2026,3,March,Spring,Indego30,electric,30006,13.8
+2026,3,March,Spring,Indego30,standard,13458,20.1
+2026,3,March,Spring,Indego365,electric,33473,12.2
+2026,3,March,Spring,Indego365,standard,10402,13.2
+2026,3,March,Spring,Walk-up,electric,5754,27.6
+2026,3,March,Spring,Walk-up,standard,1428,29.8
+2026,4,April,Spring,Indego365,standard,12654,12.8
+2026,4,April,Spring,Walk-up,electric,9065,24.2
+2026,4,April,Spring,Walk-up,standard,2168,29.7
+2026,4,April,Spring,Day Pass,electric,3710,45.3
+2026,4,April,Spring,Day Pass,standard,1777,36.1
+2026,4,April,Spring,Indego30,electric,42024,14.0
+2026,4,April,Spring,Indego30,standard,19257,19.3
+2026,4,April,Spring,Indego365,electric,40795,12.0
+2026,5,May,Spring,Day Pass,electric,3752,40.9
+2026,5,May,Spring,Day Pass,standard,1511,35.4
+2026,5,May,Spring,Indego30,electric,52001,15.5
+2026,5,May,Spring,Indego30,standard,28738,19.7
+2026,5,May,Spring,Indego365,electric,41584,12.4
+2026,5,May,Spring,Indego365,standard,13373,13.5
+2026,5,May,Spring,Walk-up,electric,10051,25.2
+2026,5,May,Spring,Walk-up,standard,2251,27.3
+2026,6,June,Summer,Indego365,electric,45597,12.6
+2026,6,June,Summer,Indego365,standard,14027,13.0
+2026,6,June,Summer,Walk-up,electric,18165,29.0
+2026,6,June,Summer,Walk-up,standard,3726,29.6
+2026,6,June,Summer,,electric,1,14.0
+2026,6,June,Summer,Day Pass,electric,7233,40.5
+2026,6,June,Summer,Day Pass,standard,2468,37.2
+2026,6,June,Summer,Indego30,electric,61745,14.9
+2026,6,June,Summer,Indego30,standard,32442,18.8
+2026,7,July,Summer,,electric,263,22.6
+2026,7,July,Summer,,standard,23,19.3
+2026,7,July,Summer,Day Pass,electric,6426,39.2
+2026,7,July,Summer,Day Pass,standard,2103,33.1
+2026,7,July,Summer,Indego30,electric,62959,14.0
+2026,7,July,Summer,Indego30,standard,27784,18.8
+2026,7,July,Summer,Indego365,electric,44664,12.2
+2026,7,July,Summer,Indego365,standard,13515,12.8
+2026,7,July,Summer,Walk-up,electric,16265,26.9
+2026,7,July,Summer,Walk-up,standard,3143,27.7
+2026,8,August,Summer,Indego30,electric,62373,13.8
+2026,8,August,Summer,Indego30,standard,26596,18.6
+2026,8,August,Summer,Indego365,electric,45561,12.4
+2026,8,August,Summer,Indego365,standard,13591,12.4
+2026,8,August,Summer,Walk-up,electric,13433,23.3
+2026,8,August,Summer,Walk-up,standard,2865,27.5
+2026,8,August,Summer,Day Pass,electric,5900,38.8
+2026,8,August,Summer,Day Pass,standard,2113,38.3
+2026,9,September,Autumn,,electric,4,42.3
+2026,9,September,Autumn,,standard,4,117.3
+2026,9,September,Autumn,Day Pass,electric,3743,40.5
+2026,9,September,Autumn,Day Pass,standard,1119,39.5
+2026,9,September,Autumn,Indego30,electric,65349,14.6
+2026,9,September,Autumn,Indego30,standard,30326,18.9
+2026,9,September,Autumn,Indego365,electric,47070,12.4
+2026,9,September,Autumn,Indego365,standard,14394,12.2
+2026,9,September,Autumn,Walk-up,electric,11398,22.2
+2026,9,September,Autumn,Walk-up,standard,2367,27.3

@@ -1,0 +1,4 @@
+rule,rows_removed,note
+Round trips under 3 minutes,41792,"Undocked and redocked straight away - faulty bike, not a journey"
+Trip length at the 24 hour cap,1193,Bikes not returned properly rather than real rides
+Unparseable start time,0,Timestamp matched neither published format

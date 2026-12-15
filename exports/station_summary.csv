@@ -1,0 +1,394 @@
+station_id,station_name,address,latitude,longitude,status,station_type,capacity,go_live_date,station_age,departures,arrivals,total_activity,net_flow,activity_per_dock
+3010,15th & Spruce,1483 Spruce St.,39.94711,-75.16618,Active,Kiosk and Station,20.0,2015-04-23,Established,24172,23904,48076,-268,2403.8
+3032,23rd & South,671 S. 23rd St.,39.94527,-75.17971,Active,Kiosk and Station,20.0,2015-04-23,Established,17795,17837,35632,42,1781.6
+3213,Broad & Carpenter,1000 S Broad St,39.93887,-75.16663,Active,3.0 Dock Station,23.0,2020-09-16,Established,15495,15603,31098,108,1352.1
+3020,University City Station,3051 South St.,39.94855,-75.19007,Active,Kiosk and Station,35.0,2015-04-23,Established,15475,14142,29617,-1333,846.2
+3022,Amtrak 30th Street Station,2933 Market Street,39.95472,-75.18323,Active,Kiosk and Station,18.0,2015-04-23,Established,14304,15195,29499,891,1638.8
+3185,11th & Market,11th & Market,39.95169,-75.15888,Active,Kiosk and Station,20.0,2018-09-28,Established,14643,14646,29289,3,1464.5
+3028,4th & Bainbridge,404 Bainbridge St.,39.94061,-75.14958,Active,Kiosk and Station,15.0,2015-04-23,Established,14576,14651,29227,75,1948.5
+3059,"Spring Garden Station, BSL",1415 Spring Garden St.,39.96244,-75.16121,Active,Kiosk and Station,20.0,2015-04-23,Established,14235,13835,28070,-400,1403.5
+3359,17th & Locust,1717 Locust St,39.94888,-75.16978,Active,3.0 Dock Station,29.0,2023-11-01,Recent,13551,13422,26973,-129,930.1
+3163,25th & Locust,229 S. 25th Street ,39.94974,-75.18097,Active,Kiosk and Station,22.0,2017-06-09,Established,13332,13093,26425,-239,1201.1
+3362,13th & Locust,221 South 13th Street,39.94816,-75.16226,Active,3.0 Dock Station,18.0,2024-01-08,Recent,13357,13023,26380,-334,1465.6
+3296,16th & Chestnut,1603 Chestnut St.,39.95134,-75.16758,Active,3.0 Dock Station,21.0,2022-10-11,Established,12783,12920,25703,137,1224.0
+3161,30th Street Station East,,,,Inactive,,,2017-06-06,Established,12006,13448,25454,1442,
+3295,12th & Chestnut,118 S. 12th St.,39.95028,-75.16027,Active,3.0 Dock Station,16.0,2022-11-03,Established,12579,12388,24967,-191,1560.4
+3101,11th & South,1015 South Street,39.94295,-75.15955,Active,Kiosk and Station,18.0,2016-05-02,Established,12471,12170,24641,-301,1368.9
+3208,34th & Spruce,3566 Spruce St,39.95048,-75.19324,Active,Kiosk and Station,28.0,2019-10-05,Established,12252,12129,24381,-123,870.8
+3256,23rd & Chestnut,2223 Chestnut Street,39.95269,-75.17779,Active,Kiosk and Station,21.0,2021-09-21,Established,12220,12118,24338,-102,1159.0
+3066,19th & Lombard,1910 Lombard St.,39.94561,-75.17348,Active,Kiosk and Station,29.0,2015-04-23,Established,12643,11472,24115,-1171,831.6
+3063,17th & Pine,391  S. 17th St.,39.94633,-75.1698,Active,Kiosk and Station,25.0,2015-04-23,Established,12320,10871,23191,-1449,927.6
+3363,13th & Spruce,303 South 13th Street,39.94655,-75.16263,Active,3.0 Dock Station,17.0,2024-02-12,Recent,11736,11427,23163,-309,1362.5
+3007,"11th & Pine, Kahn Park",328 S. 11th St.,39.94517,-75.15993,Active,Kiosk and Station,19.0,2015-04-23,Established,11684,11415,23099,-269,1215.7
+3051,23rd & Fairmount,2237 Fairmount Ave.,39.96744,-75.17507,Active,Kiosk and Station,37.0,2015-04-23,Established,12174,10910,23084,-1264,623.9
+3012,21st & Catharine,807 S. 21st St.,39.94218,-75.17747,Active,Kiosk and Station,26.0,2015-04-23,Established,11561,10984,22545,-577,867.1
+3301,18th & Walnut,1811 Walnut Street,39.95029,-75.17126,Active,3.0 Dock Station,15.0,2023-01-04,Recent,11251,11229,22480,-22,1498.7
+3447,2nd & Market,225 Market St,39.95009,-75.14467,Active,3.0 Dock Station,24.0,2025-12-10,New,11082,11134,22216,52,925.7
+3034,11th & Reed,1300 S. 11th Street,39.93315,-75.16248,Active,Kiosk and Station,15.0,2015-04-23,Established,10867,10825,21692,-42,1446.1
+3100,Moyamensing & Tasker,1600 E. Moyamensing,39.92777,-75.15103,Active,Kiosk and Station,37.0,2016-05-02,Established,10701,10970,21671,269,585.7
+3064,"18th & Washington, Chew Playground",1800 Washington Ave.,39.9384,-75.17327,Active,Kiosk and Station,21.0,2015-04-23,Established,11007,10552,21559,-455,1026.6
+3102,Pennsylvania & Fairmount Perelman Building,2601 Pennsylvania Avenue,39.96759,-75.17952,Active,Kiosk and Station,25.0,2016-05-03,Established,11724,9778,21502,-1946,860.1
+3255,Broad & Chestnut,1405 Chestnut Street,39.95095,-75.16438,Active,3.0 Dock Station,13.0,2021-09-02,Established,10054,11019,21073,965,1621.0
+3318,City Hall South,5 S Penn Square,39.95182,-75.16395,Active,3.0 Dock Station,20.0,2023-03-09,Recent,10537,10488,21025,-49,1051.3
+3304,7th & South,703 South Street,39.94234,-75.15399,Active,3.0 Dock Station,21.0,2023-01-24,Recent,10284,10592,20876,308,994.1
+3018,12th & Filbert,1200 Filbert St.,39.95273,-75.15979,Active,Kiosk and Station,18.0,2015-04-29,Established,10418,10333,20751,-85,1152.8
+3382,Walnut & Rittenhouse,1906 Walnut Street,39.95038,-75.17309,Active,3.0 Dock Station,9.0,2024-04-17,Recent,10191,10240,20431,49,2270.1
+3029,36th & Sansom,125 S. 36th St.,39.9538,-75.19479,Active,Kiosk and Station,17.0,2015-04-23,Established,10291,10075,20366,-216,1198.0
+3052,9th & Locust,923 Locust St.,39.94732,-75.15695,Active,Kiosk and Station,23.0,2015-04-23,Established,10166,10180,20346,14,884.6
+3021,18th & JFK,1750 John F. Kennedy Blvd.,39.9539,-75.16902,Active,Kiosk and Station,32.0,2015-04-23,Established,10077,10129,20206,52,631.4
+3212,Schuylkill Banks Pergola,Schuylkill River Trail,39.96383,-75.18177,Active,Kiosk and Station,29.0,2020-10-09,Established,10146,9943,20089,-203,692.7
+3125,15th & South,1505 South St. ,39.94391,-75.16735,Active,Kiosk and Station,15.0,2016-04-08,Established,10213,9776,19989,-437,1332.6
+3361,"18th & Fernon, Aquinas Center",1625 S. 18th St. ,39.93082,-75.17474,Active,3.0 Dock Station,21.0,2023-12-05,Recent,10090,9674,19764,-416,941.1
+3038,The Children's Hospital of Philadelphia (CHOP),3499 Civic Center Blvd.,39.94781,-75.19409,Active,Kiosk and Station,28.0,2015-04-23,Established,9954,9645,19599,-309,700.0
+3054,Rodin Museum,2170 Hamilton St.,39.9625,-75.1742,Active,Kiosk and Station,35.0,2015-04-23,Established,9845,9625,19470,-220,556.3
+3041,"Girard Station, MFL",1176 Leopard Ave.,39.96849,-75.13546,Active,Kiosk and Station,24.0,2015-04-23,Established,9404,9419,18823,15,784.3
+3203,18th & Christian,1798 Christian St,39.94077,-75.17227,Active,Kiosk and Station,19.0,2019-11-07,Established,9632,9096,18728,-536,985.7
+3165,24th & Race SRT,2317 Race St,39.95819,-75.1782,Active,Kiosk and Station,22.0,2017-09-27,Established,9443,9081,18524,-362,842.0
+3025,11th & Washington,1084 Washington Ave.,39.93724,-75.1612,Active,Kiosk and Station,15.0,2015-04-23,Established,9241,9067,18308,-174,1220.5
+3397,21st & Washington,1101 S 21st Street,39.93906,-75.17824,Active,Kiosk and Station,15.0,2024-10-16,Recent,8985,9060,18045,75,1203.0
+3053,Point Breeze & Tasker,1575 Point Breeze Ave.,39.93231,-75.18154,Active,Kiosk and Station,16.0,2015-04-23,Established,9079,8863,17942,-216,1121.4
+3026,2nd & Lombard,509 S 2nd St.,39.94182,-75.1455,Active,Kiosk and Station,15.0,2015-04-23,Established,8826,9091,17917,265,1194.5
+3057,Philadelphia Museum of Art,2600 Benjamin Franklin Pkwy,39.96439,-75.17987,Active,Kiosk and Station,26.0,2015-04-23,Established,8961,8784,17745,-177,682.5
+3156,20th & Market,2005 market street,39.95381,-75.17407,Active,Kiosk and Station,22.0,2017-06-08,Established,8950,8596,17546,-354,797.5
+3164,12th & Passyunk,1724 S. 12th St,39.92814,-75.16515,Active,Kiosk and Station,18.0,2017-09-26,Established,8709,8726,17435,17,968.6
+3201,16th & Arch,107 16th Street,39.95523,-75.1662,Active,Kiosk and Station,19.0,2019-09-10,Established,8750,8673,17423,-77,917.0
+3299,9th & Lombard,506 S 9th St,39.94332,-75.15698,Active,3.0 Dock Station,21.0,2022-12-08,Established,8744,8554,17298,-190,823.7
+3264,8th & Spruce,800 Spruce Street,39.94571,-75.15508,Active,Kiosk and Station,23.0,2022-05-19,Established,8699,8509,17208,-190,748.2
+3069,4th & Christian,403 Christian St.,39.93704,-75.15038,Active,Kiosk and Station,23.0,2015-04-23,Established,8571,8558,17129,-13,744.7
+3157,"8th & Mifflin, Bok Building",808 Mifflin St.,39.92545,-75.15954,Active,Kiosk and Station,16.0,2017-06-08,Established,8503,8534,17037,31,1064.8
+3037,Pennsylvania Convention Center,1321 Arch St.,39.95424,-75.16138,Active,Kiosk and Station,14.0,2015-04-29,Established,8348,8336,16684,-12,1191.7
+3360,Broad & Reed,1401 Reed Street,39.93304,-75.16822,Active,Kiosk and Station,22.0,2023-11-07,Recent,8401,7909,16310,-492,741.4
+3078,19th & Market,1901 Market St.,39.95355,-75.17192,Active,Kiosk and Station,18.0,2015-04-23,Established,8140,7832,15972,-308,887.3
+3009,33rd & Market,3318 Market St.,39.95576,-75.18982,Active,Kiosk and Station,11.0,2015-04-23,Established,8006,7884,15890,-122,1444.5
+3155,7th & Fitzwater,736 S. 7th St.,39.94018,-75.15442,Active,Kiosk and Station,17.0,2017-09-26,Established,7970,7819,15789,-151,928.8
+3371,9th & Arch,875 Arch Street,39.9534,-75.1543,Active,3.0 Dock Station,19.0,2024-01-11,Recent,7663,7825,15488,162,815.2
+3373,11th & Wood,1035 Wood Street,39.95817,-75.15668,Active,3.0 Dock Station,12.0,2024-02-01,Recent,7765,7676,15441,-89,1286.8
+3035,Dornsife Center,3599 Spring Garden,39.96271,-75.19419,Active,Kiosk and Station,20.0,2015-07-31,Established,7904,7525,15429,-379,771.5
+3075,Fairmount & Ridge,1413 Fairmount Ave.,39.96718,-75.16125,Active,Kiosk and Station,12.0,2015-04-28,Established,7755,7577,15332,-178,1277.7
+3073,9th & Spring Garden,802 Spring Garden St.,39.96143,-75.15242,Active,Kiosk and Station,14.0,2015-04-28,Established,7677,7502,15179,-175,1084.2
+3346,6th & Chestnut,150 S Independence Mall W,39.94883,-75.15097,Active,3.0 Dock Station,17.0,2023-08-10,Recent,7631,7512,15143,-119,890.8
+3322,7th & Passyunk,1001 E Passyunk Avenue,39.93638,-75.15526,Active,3.0 Dock Station,13.0,2023-05-18,Recent,7621,7462,15083,-159,1160.2
+3169,2nd & Race,151 Race St,39.95382,-75.14263,Active,Kiosk and Station,17.0,2017-09-27,Established,7517,7516,15033,-1,884.3
+3204,17th & Green,1698 Green St,39.96437,-75.16582,Active,Kiosk and Station,21.0,2019-11-14,Established,7733,7297,15030,-436,715.7
+3205,17th & JFK,1617 John F. Kennedy Blvd,39.95405,-75.16783,Active,Kiosk and Station,22.0,2019-11-23,Established,7373,7561,14934,188,678.8
+3114,22nd & Federal,22nd & Federal St.,39.93775,-75.18012,Active,Kiosk and Station,17.0,2016-05-05,Established,7535,7392,14927,-143,878.1
+3159,38th & Spruce,3804 spruce street,39.95121,-75.19962,Active,Kiosk and Station,23.0,2017-06-06,Established,7571,7307,14878,-264,646.9
+3005,"Welcome Park, NPS",191 S. 2nd St.,39.94733,-75.14403,Active,Kiosk and Station,13.0,2015-04-23,Established,7465,7409,14874,-56,1144.2
+3345,5th & Spring Garden,558 N 5th Street,39.9617,-75.14667,Active,3.0 Dock Station,17.0,2023-08-03,Recent,7523,7330,14853,-193,873.7
+3207,34th & Chestnut,3400 Chestnut St,39.95441,-75.192,Active,Kiosk and Station,20.0,2020-05-20,Established,7550,7271,14821,-279,741.1
+3006,40th & Spruce,246 S. 40th St.,39.9522,-75.20311,Active,Kiosk and Station,17.0,2015-04-23,Established,7531,7266,14797,-265,870.4
+3294,18th & Chestnut,1805 Chestnut St,39.95174,-75.17063,Active,3.0 Dock Station,21.0,2022-11-09,Established,7254,7358,14612,104,695.8
+3124,Race Street Pier,N Christopher Columbus Blvd (approx.),39.95367,-75.13956,Active,Kiosk and Station,17.0,2016-03-31,Established,7385,7219,14604,-166,859.1
+3049,Foglietta Plaza,3 Dock St.,39.94509,-75.1425,Active,Kiosk and Station,29.0,2015-04-23,Established,7325,7257,14582,-68,502.8
+3400,12th & Walnut,1205 Walnut St,39.949,-75.16081,Active,3.0 Dock Station,18.0,2025-02-25,New,7242,7317,14559,75,808.8
+3040,17th & Spring Garden,1684 Spring Garden St.,39.96289,-75.16606,Active,Kiosk and Station,20.0,2015-04-23,Established,7372,7160,14532,-212,726.6
+3068,Broad & Federal,1201 S. Broad St.,39.93549,-75.16711,Active,Kiosk and Station,18.0,2015-04-23,Established,7432,7099,14531,-333,807.3
+3098,10th & Federal,1201 S. 10th Street,39.93431,-75.16042,Active,Kiosk and Station,19.0,2016-05-02,Established,7287,7239,14526,-48,764.5
+3074,44th & Walnut,160 S. 44th St.,39.95511,-75.20987,Active,Kiosk and Station,14.0,2015-04-28,Established,7194,7069,14263,-125,1018.8
+3473,23rd & Market,2261 Market St,39.95427,-75.17758,Active,3.0 Dock Station,25.0,2026-05-13,New,7100,7055,14155,-45,566.2
+3061,23rd & Market,,,,Inactive,,,2015-04-23,Established,7053,6997,14050,-56,
+3334,7th & Dickinson,645 Dickinson Street,39.9302,-75.15636,Active,3.0 Dock Station,19.0,2023-05-16,Recent,7047,6936,13983,-111,735.9
+3333,18th & JFK Curbside,1735 John F Kennedy Blvd,39.9541,-75.16965,Active,3.0 Dock Station,23.0,2023-07-18,Recent,6828,7147,13975,319,607.6
+3154,12th & Callowhill,403 N. 12th Street,39.95924,-75.15821,Active,Kiosk and Station,15.0,2017-06-07,Established,6964,6971,13935,7,929.0
+3033,10th & Chestnut,921 Chestnut St.,39.95005,-75.15672,Active,Kiosk and Station,19.0,2015-04-23,Established,6922,6893,13815,-29,727.1
+3160,38th & Market,3810 Market St.,39.95662,-75.19862,Active,Kiosk and Station,41.0,2017-06-06,Established,7206,6354,13560,-852,330.7
+3449,6th & S Washington Sq,234 S 6th Street,39.94628,-75.15138,Active,3.0 Dock Station,19.0,2026-01-08,New,6706,6674,13380,-32,704.2
+3110,Del. River Trail & Penn St.,779 Delaware Ave,39.96175,-75.13641,Active,Kiosk and Station,19.0,2016-05-04,Established,6582,6605,13187,23,694.1
+3162,27th & South,630 Schuylkill Ave,39.94595,-75.18475,Active,Kiosk and Station,31.0,2017-06-09,Established,6778,6174,12952,-604,417.8
+3120,31st & Girard,1210 N. 31st Street,39.97522,-75.18669,Active,Kiosk and Station,18.0,2016-04-26,Established,6367,6286,12653,-81,702.9
+3365,"32nd & Baring, Drexel Park",3170 Baring St.,39.96173,-75.18788,Active,3.0 Dock Station,15.0,2023-11-28,Recent,6317,6182,12499,-135,833.3
+3340,27th & Pennsylvania,2698 Pennsylvania Avenue,39.96906,-75.18169,Active,Kiosk and Station,16.0,2023-06-15,Recent,6378,6103,12481,-275,780.1
+3261,2nd & Brown,735 N 2nd Street,39.96304,-75.14099,Active,Kiosk and Station,17.0,2021-12-02,Established,6150,6222,12372,72,727.8
+3393,2nd & George,1019 N 2nd Street,39.96727,-75.13999,Active,Kiosk and Station,18.0,2024-08-28,Recent,6230,6112,12342,-118,685.7
+3055,8th & Market,834 Market St.,39.95112,-75.15457,Active,Kiosk and Station,15.0,2015-04-28,Established,6116,6029,12145,-87,809.7
+3150,"15th & Castle, DiSilvestro Playground",1487 Castle Street,39.92884,-75.17021,Active,Kiosk and Station,17.0,2017-06-07,Established,6072,6067,12139,-5,714.1
+3047,"Independence Mall, NPS",519 Market St.,39.95073,-75.14947,Active,Kiosk and Station,18.0,2015-04-23,Established,6134,5978,12112,-156,672.9
+3072,Front & Carpenter,925 S. Front St.,39.93445,-75.14541,Active,Kiosk and Station,25.0,2015-04-23,Established,6071,6003,12074,-68,483.0
+3235,16th & Callowhill,1500-1598 Callowhill Street,39.96,-75.1651,Active,Kiosk and Station,15.0,2021-05-19,Established,6004,5985,11989,-19,799.3
+3342,22nd & Spring Garden,2122 Spring Garden Avenue,39.9639,-75.17385,Active,3.0 Dock Station,20.0,2023-07-13,Recent,5893,5867,11760,-26,588.0
+3321,20th & Cuthbert,53-61 N 20th St,39.95485,-75.17298,Active,3.0 Dock Station,20.0,2023-03-22,Recent,5696,5671,11367,-25,568.4
+3182,17th & Sansom,,,,Inactive,,,2018-10-17,Established,5585,5537,11122,-48,
+3462,20th & Sansom,2007 Sansom St,39.95135,-75.17391,Active,3.0 Dock Station,21.0,2026-05-04,New,5387,5348,10735,-39,511.2
+3248,24th & Christian,2418 Christian Street,39.94213,-75.18335,Active,Kiosk and Station,22.0,2021-08-02,Established,5441,5280,10721,-161,487.3
+3336,36th & Filbert,31 N 36th Street,39.95719,-75.19388,Active,3.0 Dock Station,19.0,2023-05-24,Recent,5326,5168,10494,-158,552.3
+3116,Barnes Foundation,2025 Benjamin Franklin Pkwy,39.96006,-75.17198,Active,Kiosk and Station,21.0,2017-12-14,Established,5293,5060,10353,-233,493.0
+3374,26th & Poplar,2619 Poplar Street,39.9728,-75.17971,Active,Kiosk and Station,17.0,2024-04-25,Recent,5182,4986,10168,-196,598.1
+3031,13th & Montgomery,1284 W. Montgomery Ave.,39.98005,-75.15522,Active,Kiosk and Station,21.0,2015-04-23,Established,5052,4961,10013,-91,476.8
+3112,48th & Spruce,310 S. 48th Street,39.95373,-75.21825,Active,Kiosk and Station,18.0,2016-05-05,Established,5091,4871,9962,-220,553.4
+3375,"Spring Garden Station, MFL",120 Spring Garden Street,39.96036,-75.1402,Active,3.0 Dock Station,22.0,2024-01-30,Recent,5006,4956,9962,-50,452.8
+3266,Water & Mifflin,1900 S Water Street,39.9237,-75.14701,Active,Kiosk and Station,22.0,2022-02-15,Established,4618,5295,9913,677,450.6
+3383,"3rd & Wildey, Liberty Lands Park",955 N 3rd Street,39.96634,-75.14222,Active,3.0 Dock Station,18.0,2024-04-23,Recent,4730,4993,9723,263,540.2
+3099,4th & Washington,1110 S. 4th Street,39.93401,-75.15094,Active,Kiosk and Station,19.0,2016-05-02,Established,4826,4822,9648,-4,507.8
+3056,Broad & Oxford,1501 N. Broad St.,39.97669,-75.15813,Active,Kiosk and Station,22.0,2015-04-23,Established,5028,4617,9645,-411,438.4
+3249,34th & Arch,3383 Arch Street,39.95784,-75.19079,Active,Kiosk and Station,22.0,2021-08-16,Established,4759,4659,9418,-100,428.1
+3399,American & Oxford,235 Oxford St,39.97502,-75.14006,Active,Kiosk and Station,15.0,2025-03-05,New,4631,4721,9352,90,623.5
+3097,"Berks Station, MFL",1902 N. Front Street,39.97888,-75.13339,Active,Kiosk and Station,18.0,2016-04-29,Established,4710,4597,9307,-113,517.1
+3385,8th & Chestnut,811 Chestnut Street,39.94974,-75.15424,Active,Kiosk and Station,15.0,2025-01-30,New,4619,4595,9214,-24,614.3
+3314,Front & Queen,815 S Front Street,39.93682,-75.14492,Active,3.0 Dock Station,17.0,2023-03-15,Recent,4615,4545,9160,-70,538.8
+3187,20th & Race,20th & Race,39.95725,-75.17232,Active,Kiosk and Station,17.0,2018-09-25,Established,4647,4493,9140,-154,537.6
+3430,27th & Girard,2632 W Girard Ave,39.97408,-75.1801,Active,3.0 Dock Station,14.0,2025-06-19,New,4600,4498,9098,-102,649.9
+3470,22nd & Spruce,2205 Spruce St. ,39.94868,-75.1781,Active,3.0 Dock Station,16.0,2026-05-28,New,4558,4511,9069,-47,566.8
+3475,Lemon Hill West,,,,Inactive,,,2026-06-02,New,4683,4351,9034,-332,
+3254,16th & Montgomery,1809 N 16th Street,39.98091,-75.16065,Active,Kiosk and Station,17.0,2021-09-22,Established,4561,4468,9029,-93,531.1
+3389,Grays Ferry & Pemberton,2319 Grays Ferry Ave,39.94431,-75.18128,Active,3.0 Dock Station,13.0,2025-02-24,New,4463,4371,8834,-92,679.5
+3210,Broad & Diamond,2108 N Broad St,39.98492,-75.15668,Active,Kiosk and Station,18.0,2019-08-28,Established,4400,4371,8771,-29,487.3
+3211,Corinthian & Poplar,900 Corinthian Ave,39.97172,-75.1706,Active,Kiosk and Station,20.0,2020-02-06,Established,4567,4202,8769,-365,438.5
+3405,Fitzwater & Juniper,1336 Fitzwater Street,39.94167,-75.16502,Active,3.0 Dock Station,16.0,2025-02-27,New,4450,4185,8635,-265,539.7
+3236,24th & Pennsylvania,2400 Pennsylvania Avenue,39.96566,-75.17765,Active,Kiosk and Station,16.0,2021-06-01,Established,4464,4167,8631,-297,539.4
+3088,3rd & Girard,317 W. Girard Ave. ,39.96984,-75.1418,Active,Kiosk and Station,33.0,2015-10-20,Established,4292,4339,8631,47,261.5
+3245,Broad & Cecil B Moore,1701 N Broad Street,39.97887,-75.15777,Active,Kiosk and Station,19.0,2021-09-21,Established,4373,4237,8610,-136,453.2
+3209,45th & Baltimore,980 45th St,39.949,-75.21278,Active,Kiosk and Station,14.0,2019-09-11,Established,4349,4250,8599,-99,614.2
+3158,Broad & Passyunk,1384 McKean Street,39.92552,-75.16904,Active,Kiosk and Station,15.0,2017-06-08,Established,4291,4301,8592,10,572.8
+3300,Broad & Cherry,119 N Broad Street,39.95511,-75.16287,Active,3.0 Dock Station,13.0,2022-12-07,Established,4302,4240,8542,-62,657.1
+3259,Saunders & Pearl,310 Saunders Avenue,39.95998,-75.19883,Active,Kiosk and Station,16.0,2021-11-05,Established,4363,4079,8442,-284,527.6
+3039,Broad & Girard,922 N. Broad St.,39.97157,-75.15993,Active,Kiosk and Station,17.0,2015-04-23,Established,4241,4091,8332,-150,490.1
+3319,Penn Treaty Park,1213 N Delaware Avenue,39.96672,-75.12964,Active,3.0 Dock Station,16.0,2023-04-04,Recent,4123,4197,8320,74,520.0
+3452,Columbus & Spring Garden,579 N Christopher Columbus Blvd,39.95991,-75.13696,Active,3.0 Dock Station,16.0,2026-03-06,New,4146,4143,8289,-3,518.1
+3394,Broad & Snyder,2111 S. Broad Street,39.924,-75.16959,Active,Kiosk and Station,14.0,2024-09-11,Recent,4089,4103,8192,14,585.1
+3197,Broad & Ritner,2301 S Broad St.,39.92083,-75.17033,Active,Kiosk and Station,23.0,2019-05-14,Established,4181,3980,8161,-201,354.8
+3349,25th & Wharton,2504 Wharton Street,39.93651,-75.18621,Active,3.0 Dock Station,16.0,2023-08-31,Recent,4018,4006,8024,-12,501.5
+3166,Frankford & Belgrade,,,,Inactive,,,2018-05-09,Established,4000,3919,7919,-81,
+3285,5th & Willow,442 N 5th Street,39.95946,-75.14745,Active,Kiosk and Station,19.0,2022-11-29,Established,4040,3855,7895,-185,415.5
+3303,41st & Chestnut,4110 Chestnut Street,39.9559,-75.2053,Active,3.0 Dock Station,20.0,2023-02-08,Recent,4138,3719,7857,-419,392.9
+3337,6th & Master,1410 N 6th Street,39.97318,-75.14612,Active,Kiosk and Station,14.0,2023-05-10,Recent,3866,3866,7732,0,552.3
+3188,"Broad & Pattison, BSL",3701 Broad Street,39.90471,-75.1734,Active,Kiosk and Station,56.0,2018-06-19,Established,3994,3733,7727,-261,138.0
+3378,4th & Arch,424 Arch Street,39.95238,-75.14728,Active,3.0 Dock Station,18.0,2024-02-22,Recent,3855,3844,7699,-11,427.7
+3297,18th & Vine,210 N 18th Street,39.95821,-75.16901,Active,3.0 Dock Station,17.0,2023-01-11,Recent,3887,3791,7678,-96,451.6
+3441,22nd & Hamilton,2191 Pennsylvania Ave,39.96305,-75.17454,Active,3.0 Dock Station,4.0,2025-09-01,New,3847,3813,7660,-34,1915.0
+3015,"4th & Walnut, NPS",422 Walnut St.,39.94735,-75.14886,Active,Kiosk and Station,11.0,2015-04-23,Established,3872,3786,7658,-86,696.2
+3279,13th & Mifflin,1229 Mifflin St,39.9265,-75.1668,Active,Kiosk and Station,18.0,2022-07-06,Established,3806,3815,7621,9,423.4
+3017,6th & Berks,527 W. Berks St.,39.98003,-75.14371,Active,Kiosk and Station,15.0,2015-04-23,Established,3767,3749,7516,-18,501.1
+3341,York & Trenton,2145 E York Street,39.98131,-75.12732,Active,Kiosk and Station,17.0,2023-07-11,Recent,3593,3748,7341,155,431.8
+3014,"21st & Winter, Franklin Institute",2090 Winter St.,39.95886,-75.17369,Active,Kiosk and Station,24.0,2015-04-23,Established,3802,3419,7221,-383,300.9
+3387,6th & Girard,1000 N 6th Street,39.97012,-75.14666,Active,Kiosk and Station,14.0,2024-07-11,Recent,3654,3553,7207,-101,514.8
+3184,Health Sciences Drive,Health Sciences Drive,39.94573,-75.19551,Active,Kiosk and Station,21.0,2018-11-01,Established,3724,3455,7179,-269,341.9
+3328,Kelly Drive Grandstand,1200 Kelly Drive,39.98798,-75.1995,Active,3.0 Dock Station,22.0,2023-03-30,Recent,3670,3497,7167,-173,325.8
+3265,Powelton & Lancaster,3760 Powelton Avenue,39.95957,-75.19633,Active,Kiosk and Station,13.0,2022-03-31,Established,3644,3442,7086,-202,545.1
+3077,17th & Girard,1617 Girard Ave.,39.97207,-75.16351,Active,Kiosk and Station,19.0,2015-04-29,Established,3696,3348,7044,-348,370.7
+3434,"Frankford & Columbia, Palmer Park",1701 Frankford Ave,39.97487,-75.13286,Active,3.0 Dock Station,14.0,2025-08-27,New,3356,3653,7009,297,500.6
+3292,5th & Wolf,510 Wolf Street,39.92,-75.1562,Active,3.0 Dock Station,17.0,2023-01-12,Recent,3456,3492,6948,36,408.7
+3331,Girard & Palmer,501 E Girard Avenue,39.97116,-75.12813,Active,3.0 Dock Station,19.0,2023-06-21,Recent,3438,3359,6797,-79,357.7
+3008,Temple University Station,1076 Berks Street,39.98081,-75.15067,Active,Kiosk and Station,17.0,2015-04-23,Established,3420,3365,6785,-55,399.1
+3275,York & Aramingo,2641 E York Street,39.97576,-75.12157,Active,Kiosk and Station,20.0,2022-04-22,Established,3321,3447,6768,126,338.4
+3118,"46th Street Station, MFL",4628 Market Street,39.95866,-75.21323,Active,Kiosk and Station,20.0,2016-04-25,Established,3495,3249,6744,-246,337.2
+3086,Broad & Christian,1406 Christian Street,39.94019,-75.16691,Active,Kiosk and Station,20.0,2015-06-10,Established,3472,3235,6707,-237,335.4
+3168,20th & Sansom,,,,Inactive,,,2017-12-13,Established,3409,3291,6700,-118,
+3030,Darien & Catharine,,,,Inactive,,,2015-04-23,Established,3527,3154,6681,-373,
+3024,"43rd & Chester, Clark Park",598 S. 43rd St.,39.94822,-75.20908,Active,Kiosk and Station,18.0,2015-04-23,Established,3393,3275,6668,-118,370.4
+3395,12th & Carpenter,1220 Carpenter Street,39.93866,-75.16351,Active,Kiosk and Station,12.0,2024-09-17,Recent,3277,3244,6521,-33,543.4
+3422,JFK Blvd at Schuylkill Yards,3130 John F Kennedy Blvd,39.95619,-75.18647,Active,3.0 Dock Station,10.0,2025-05-15,New,3254,3228,6482,-26,648.2
+3320,Broad & Master,1401 Master Street,39.9746,-75.15917,Active,3.0 Dock Station,17.0,2023-03-16,Recent,3215,3020,6235,-195,366.8
+3004,Municipal Services Building Plaza,1401 John F. Kennedy Blvd.,39.95371,-75.16423,Active,Kiosk and Station,23.0,2015-04-23,Established,3087,3037,6124,-50,266.3
+3060,Free Library of Philadelphia - Central Library,302 N. 19th St.,39.95923,-75.17036,Active,Kiosk and Station,19.0,2015-04-23,Established,3151,2960,6111,-191,321.6
+3381,48th & Baltimore,4730 Baltimore Avenue,39.94845,-75.21807,Active,3.0 Dock Station,13.0,2024-03-27,Recent,3059,2989,6048,-70,465.2
+3246,50th & Baltimore,700 S 50th Street,39.94782,-75.22301,Active,Kiosk and Station,17.0,2021-07-27,Established,3048,2979,6027,-69,354.5
+3019,6th & Race,160 N. 6th St.,39.95403,-75.14983,Active,Kiosk and Station,15.0,2015-04-29,Established,3045,2961,6006,-84,400.4
+3316,16th & Wolf,2269 S 16th Street,39.92255,-75.17337,Active,3.0 Dock Station,17.0,2023-02-28,Recent,3019,2986,6005,-33,353.2
+3237,Broad & Oregon,2621 Broad Street,39.91717,-75.17096,Active,Kiosk and Station,21.0,2021-05-21,Established,3058,2923,5981,-135,284.8
+3409,"7th & Race, Franklin Square",208 N 7th St,39.95508,-75.15128,Active,3.0 Dock Station,10.0,2025-03-25,New,2917,3007,5924,90,592.4
+3276,12th & Fairmount,681 N 12th Street,39.96569,-75.15679,Active,Kiosk and Station,17.0,2022-04-22,Established,2977,2883,5860,-94,344.7
+3408,2nd & Snyder,2122 S 2nd Street,39.9216,-75.15,Active,3.0 Dock Station,16.0,2025-03-13,New,2764,3067,5831,303,364.4
+3396,21st & Passyunk,2101 W Passyunk Avenue,39.92327,-75.1821,Active,Kiosk and Station,16.0,2024-10-03,Recent,2900,2878,5778,-22,361.1
+3238,6th & S Washington Square,2645 E Cumberland St,39.97674,-75.11995,Active,Kiosk and Station,11.0,2021-06-01,Established,2883,2858,5741,-25,521.9
+3286,6th & Brown,719 N 6th Street,39.96409,-75.14769,Active,Kiosk and Station,21.0,2022-10-06,Established,2920,2814,5734,-106,273.0
+3407,American & Berks,1800 N American St,39.9785,-75.13911,Active,3.0 Dock Station,15.0,2025-03-07,New,2644,3052,5696,408,379.7
+3369,Ridge & Ferry,N Ferry Street,40.00772,-75.19194,Active,3.0 Dock Station,14.0,2024-01-04,Recent,2744,2772,5516,28,394.0
+3104,34th & Mantua,712 N. 34th Street,39.96664,-75.19209,Inactive,Kiosk and Station,13.0,2016-05-03,Established,2770,2716,5486,-54,422.0
+3476,Lemon Hill East,,,,Inactive,,,2026-06-02,New,2920,2478,5398,-442,
+3252,30th & Oakford,1206 S 30th Street,39.93882,-75.19324,Active,Kiosk and Station,14.0,2021-08-23,Established,2715,2664,5379,-51,384.2
+3058,20th & Fairmount,,,,Inactive,,,2015-04-23,Established,2577,2490,5067,-87,
+3250,4th & Wood,390 Wood Street,39.95673,-75.14575,Active,Kiosk and Station,16.0,2021-09-28,Established,2537,2426,4963,-111,310.2
+3454,4th & Lombard,475 S 4th St,39.9428,-75.14887,Active,3.0 Dock Station,8.0,2026-05-27,New,2390,2382,4772,-8,596.5
+3357,10th & Packer,3356 S 10th St,39.9104,-75.16588,Active,3.0 Dock Station,27.0,2023-10-19,Recent,2360,2393,4753,33,176.0
+3152,"40th & Baltimore, Trolley Portal","3960 Baltimore Ave,",39.94993,-75.20286,Active,Kiosk and Station,17.0,2017-06-05,Established,2595,2126,4721,-469,277.7
+3425,"York-Dauphin Station, MFL",107 W Dauphin St,39.9849,-75.13255,Active,Kiosk and Station,13.0,2025-06-11,New,2302,2415,4717,113,362.8
+3325,Cedar & Norris,1847 Cedar Street,39.9768,-75.12764,Active,Kiosk and Station,22.0,2023-07-31,Recent,2339,2367,4706,28,213.9
+3477,17th & Sansom,17th & Sansom,39.95081,-75.16953,Active,3.0 Dock Station,19.0,2026-07-07,New,2344,2323,4667,-21,245.6
+3200,Ridge & Master,2001 Ridge Ave.,39.97583,-75.16846,Active,Kiosk and Station,16.0,2019-06-27,Established,2356,2188,4544,-168,284.0
+3372,24th & Jackson,2200 S 24th Street,39.92528,-75.18672,Active,3.0 Dock Station,14.0,2024-01-25,Recent,2138,2391,4529,253,323.5
+3324,Kelly Drive - Strawberry Mansion Bridge,2400 Kelly Drive,39.99484,-75.19242,Active,3.0 Dock Station,22.0,2023-03-29,Recent,2359,2095,4454,-264,202.5
+3115,"19th & Girard, PTTI",1901 W. Girard St.,39.97263,-75.16757,Active,Kiosk and Station,18.0,2016-05-04,Established,2357,2076,4433,-281,246.3
+3263,43rd & Powelton,4261 Powelton Avenue,39.9586,-75.2081,Active,Kiosk and Station,18.0,2022-02-23,Established,2168,2182,4350,14,241.7
+3062,24th & Sansom,,,,Inactive,,,2015-04-23,Established,2122,2091,4213,-31,
+3267,19th & Oregon,1905 Oregon Avenue,39.918,-75.1796,Active,Kiosk and Station,12.0,2022-02-17,Established,2024,2152,4176,128,348.0
+3347,9th & Race,156 N 9th Street,39.95484,-75.15449,Inactive,3.0 Dock Station,20.0,2023-08-17,Recent,2010,2103,4113,93,205.7
+3398,4th & Oregon,2645 S 4th St,39.91551,-75.15474,Active,Kiosk and Station,15.0,2024-12-13,Recent,1747,2293,4040,546,269.3
+3241,52nd & Larchwood - Malcolm X Park,5100 Pine St,39.95225,-75.22637,Active,Kiosk and Station,19.0,2021-06-15,Established,2056,1936,3992,-120,210.1
+3277,20th & Berks,2013 W Berks St,39.98306,-75.16738,Active,Kiosk and Station,20.0,2022-06-25,Established,2028,1927,3955,-101,197.8
+3370,Pencoyd Bridge,3742-3748 Main Street,40.0163,-75.21241,Active,3.0 Dock Station,14.0,2024-01-05,Recent,1981,1965,3946,-16,281.9
+3067,"39th & Mt. Vernon, Mantua Haverford Community Center",631 N. 39th St.,39.96411,-75.19973,Active,Kiosk and Station,17.0,2015-04-23,Established,1969,1972,3941,3,231.8
+3448,Broad & Christian East,1386 Christian St,39.93995,-75.16604,Active,3.0 Dock Station,5.0,2025-12-12,New,1927,1885,3812,-42,762.4
+3435,Huntingdon & Collins,2117 E Huntingdon St,39.98451,-75.12348,Active,Kiosk and Station,13.0,2025-07-23,New,1819,1956,3775,137,290.4
+3437,Schuylkill & Wharton,3655 Wharton St,39.93931,-75.20336,Active,Kiosk and Station,15.0,2025-07-09,New,1882,1887,3769,5,251.3
+3386,10th & Cuthbert,938 Cuthbert Street,39.95297,-75.15614,Active,Kiosk and Station,19.0,2026-07-21,New,1861,1861,3722,0,195.9
+3376,Thompson & Franklin,720 Thompson Street,39.97183,-75.14878,Active,3.0 Dock Station,4.0,2024-02-06,Recent,1841,1830,3671,-11,917.8
+3253,27th & Morris - Vare Recreation Center,2635 Moore Street,39.93074,-75.18924,Active,Kiosk and Station,19.0,2021-08-31,Established,1736,1901,3637,165,191.4
+3251,29th & Tasker,2900 Tasker Street,39.93366,-75.19319,Active,Kiosk and Station,13.0,2021-08-17,Established,1706,1865,3571,159,274.7
+3065,Girard & Hutchinson,915 W. Girard Ave.,39.9707,-75.15171,Active,Kiosk and Station,15.0,2015-04-23,Established,1784,1762,3546,-22,236.4
+3291,Ridge & Heritage,4341 Ridge Avenue,40.01022,-75.197,Active,3.0 Dock Station,14.0,2022-11-03,Established,1787,1727,3514,-60,251.0
+3183,15th & Kitty Hawk,S. 15th & Kitty Hawk Ave,39.88994,-75.17679,Active,Kiosk and Station,19.0,2018-06-19,Established,1686,1695,3381,9,177.9
+3123,22nd & Cecil B. Moore,1637 N. 22nd Street,39.98004,-75.17088,Active,Kiosk and Station,16.0,2016-04-27,Established,1710,1623,3333,-87,208.3
+3410,"51st & Regent, Kingsessing Library",1219 S 51st St,39.94201,-75.21838,Active,3.0 Dock Station,11.0,2025-03-26,New,1657,1663,3320,6,301.8
+3421,Moyamensing & Ritner,,,,Inactive,,,2025-05-13,New,1638,1674,3312,36,
+3335,Main & Shurs,9 Shurs Lane,40.02237,-75.218,Active,3.0 Dock Station,18.0,2023-06-01,Recent,1650,1616,3266,-34,181.4
+3466,19th & Fairmount,1909 Fairmount Ave ,39.96731,-75.16902,Active,3.0 Dock Station,8.0,2026-07-16,New,1593,1592,3185,-1,398.1
+3258,52nd & Chestnut,5120 Chestnut Street,39.95828,-75.22424,Active,Kiosk and Station,20.0,2021-10-23,Established,1616,1547,3163,-69,158.2
+3392,30th & Reed,3002 Reed Street,39.93633,-75.19447,Active,Kiosk and Station,13.0,2024-08-14,Recent,1548,1556,3104,8,238.8
+3226,2nd & Norris,2007 N 2nd St.,39.98101,-75.13721,Active,Kiosk and Station,18.0,2020-12-24,Established,1500,1558,3058,58,169.9
+3478,24th & Sansom,120 S. 24th St.,39.95197,-75.17943,Active,3.0 Dock Station,8.0,2026-06-11,New,1533,1507,3040,-26,380.0
+3451,FDR Park,1502 Pattison Ave,39.90505,-75.17585,Active,Kiosk and Station,16.0,2026-03-11,New,1512,1517,3029,5,189.3
+3368,23rd & Master,2301 Master Street,39.97647,-75.17362,Active,Kiosk and Station,17.0,2023-12-20,Recent,1621,1391,3012,-230,177.2
+3313,10th & Oregon,2701 S 10th Street,39.9158,-75.1643,Active,3.0 Dock Station,9.0,2023-02-21,Recent,1478,1490,2968,12,329.8
+3326,M.L.K. Drive - Strawberry Mansion Bridge,Martin Luther King Jr Drive,39.99198,-75.19944,Active,3.0 Dock Station,17.0,2023-04-05,Recent,1479,1416,2895,-63,170.3
+3107,33rd & Reservoir,1626 N. 33rd Street,39.98203,-75.18866,Active,Kiosk and Station,18.0,2016-05-04,Established,1419,1456,2875,37,159.7
+3388,8th & Brown,814 N 8th Street,39.96634,-75.15097,Active,Kiosk and Station,19.0,2024-07-16,Recent,1419,1446,2865,27,150.8
+3111,"Parkside & Belmont, Case Building",4601 Parkside Ave,39.97779,-75.21323,Active,Kiosk and Station,14.0,2016-05-05,Established,1399,1465,2864,66,204.6
+3469,10th & Phillies,3500 S 10th St,39.90763,-75.16648,Active,3.0 Dock Station,21.0,2026-05-13,New,1390,1362,2752,-28,131.0
+3350,Broad & Lehigh,1427 W Lehigh Ave,39.99415,-75.15527,Active,Kiosk and Station,20.0,2023-09-05,Recent,1346,1348,2694,2,134.7
+3484,Kelly Drive & Sedgley,Kelly Dr & Sedgley Dr,39.96931,-75.1841,Active,3.0 Dock Station,21.0,2026-08-04,New,1340,1343,2683,3,127.8
+3016,"11th & Poplar, John F. Street Community Center",1100 Poplar St.,39.96892,-75.1547,Active,Kiosk and Station,15.0,2015-04-23,Established,1361,1314,2675,-47,178.3
+3310,Oxford & Glenwood,3111 W Glenwood Avenue,39.98024,-75.18651,Active,3.0 Dock Station,15.0,2023-02-14,Recent,1346,1301,2647,-45,176.5
+3287,49th & Chester,1110 S 49th Street,39.94367,-75.21606,Active,Kiosk and Station,16.0,2022-09-07,Established,1332,1292,2624,-40,164.0
+3390,"52nd St Station, MFL",5129 Market Street,39.96,-75.2244,Active,Kiosk and Station,18.0,2024-08-01,Recent,1278,1263,2541,-15,141.2
+3440,Almond & Indiana,2995 Almond St,39.98306,-75.10836,Active,Kiosk and Station,13.0,2025-08-28,New,1180,1357,2537,177,195.2
+3117,ParkWest Town Center,1575 N 52nd St.,39.97841,-75.22399,Active,Kiosk and Station,14.0,2016-04-15,Established,1228,1275,2503,47,178.8
+3119,42nd & Lancaster,4209 Lancaster Avenue,39.96674,-75.20799,Active,Kiosk and Station,17.0,2016-04-25,Established,1260,1213,2473,-47,145.5
+3271,53rd & Baltimore,777 S 53rd Street,39.9476,-75.22946,Active,Kiosk and Station,18.0,2022-03-03,Established,1217,1233,2450,16,136.1
+3113,Philadelphia Zoo,1046 N. 34th Street,39.97472,-75.19781,Active,Kiosk and Station,12.0,2016-05-06,Established,1229,1204,2433,-25,202.8
+3338,54th & Cedar,5349 Cedar Avenue,39.95098,-75.23035,Active,Kiosk and Station,21.0,2023-05-30,Recent,1206,1178,2384,-28,113.5
+3344,56th & Chestnut,5603 Chestnut Street,39.95961,-75.23354,Active,Kiosk and Station,23.0,2023-07-27,Recent,1180,1135,2315,-45,100.7
+3489,30th Street Station South,2970 Market St. ,39.9546,-75.18243,Active,3.0 Dock Station,21.0,2026-09-01,New,1107,1187,2294,80,109.2
+3315,48th & Woodland,4796 Woodland Avenue,39.94235,-75.21138,Active,3.0 Dock Station,13.0,2023-02-24,Recent,1100,1166,2266,66,174.3
+3268,10th & Oxford,960 W Oxford St,39.97633,-75.15101,Active,Kiosk and Station,22.0,2023-09-21,Recent,1031,1111,2142,80,97.4
+3327,York & Gaul,2424 E York Street,39.97759,-75.12442,Active,3.0 Dock Station,16.0,2023-06-13,Recent,982,1145,2127,163,132.9
+3438,"Cedar & Cambria, Cohocksink Recreation Center",2885 Cedar St,39.98421,-75.11304,Active,Kiosk and Station,13.0,2025-08-06,New,957,1059,2016,102,155.1
+3414,54th & Chester,5412 Chester Avenue,39.93922,-75.22347,Active,3.0 Dock Station,13.0,2025-05-22,New,939,1058,1997,119,153.6
+3352,Broad & Allegheny,1352 W Allegheny Ave,40.00143,-75.15256,Active,3.0 Dock Station,10.0,2023-12-01,Recent,1027,962,1989,-65,198.9
+3468,Snyder & Dorrance,1830 W Snyder Ave,39.92525,-75.1769,Active,Kiosk and Station,13.0,2026-05-18,New,966,1008,1974,42,151.8
+3329,Cresson & Levering,4402 Cresson St,40.02651,-75.22445,Active,3.0 Dock Station,14.0,2023-04-27,Recent,958,956,1914,-2,136.7
+3436,Allegheny & Richmond,2801 E Allegheny Ave,39.98287,-75.10121,Active,Kiosk and Station,13.0,2025-07-02,New,917,995,1912,78,147.1
+3323,Manayunk Bridge,115 Dupont Street,40.02796,-75.2277,Active,3.0 Dock Station,16.0,2023-04-11,Recent,938,958,1896,20,118.5
+3482,8th & Christian,731 Christian St,39.9385,-75.15583,Active,Kiosk and Station,10.0,2026-08-12,New,905,923,1828,18,182.8
+3272,50th & Haverford,5011 Haverford Avenue,39.96405,-75.22048,Active,Kiosk and Station,12.0,2022-03-11,Established,896,927,1823,31,151.9
+3298,42nd & Woodland,641 S 42nd Street,39.94717,-75.20691,Active,3.0 Dock Station,15.0,2022-11-16,Established,914,876,1790,-38,119.3
+3445,Frankford & Crease,,,,Active,,,2025-11-07,New,903,878,1781,-25,
+3284,Midvale & Cresson,3620 Midvale Avenue,40.01112,-75.19287,Active,3.0 Dock Station,14.0,2022-10-25,Established,881,870,1751,-11,125.1
+3411,57th & Westminster,357 N 57th Street,39.96693,-75.23359,Active,Kiosk and Station,14.0,2025-03-14,New,879,870,1749,-9,124.9
+3439,"Lehigh & B, Temple Episcopal Hospital",266 E Lehigh Ave,39.99033,-75.12759,Active,Kiosk and Station,15.0,2025-08-21,New,795,900,1695,105,113.0
+3474,Christian & Hutchinson,,,,Active,,,2026-08-19,New,845,848,1693,3,
+3442,Kensington & F,3011 F Street,39.99426,-75.11791,Active,Kiosk and Station,15.0,2026-01-15,New,810,848,1658,38,110.5
+3427,"Aramingo & Huntingdon, Aramingo Square",2620 Aramingo Ave,39.97961,-75.11844,Active,3.0 Dock Station,14.0,2025-08-07,New,745,871,1616,126,115.4
+3353,"Broad & Ontario, Temple Hospital",3406 N Broad St,40.00496,-75.15233,Active,3.0 Dock Station,21.0,2023-09-28,Recent,811,731,1542,-80,73.4
+3106,33rd & Dauphin,2300 N. 33rd Street,39.99179,-75.18637,Active,Kiosk and Station,17.0,2016-05-05,Established,737,755,1492,18,87.8
+3181,Crescent Park,"Crescent Park, Crescent Drive",39.89629,-75.17514,Active,Kiosk and Station,20.0,2018-06-26,Established,782,698,1480,-84,74.0
+3356,12th & Normandy,1147 Normandy Pl,39.89322,-75.17187,Active,3.0 Dock Station,19.0,2023-10-17,Recent,743,691,1434,-52,75.5
+3280,50th & Woodland,1418 S 50th Street,39.93968,-75.21362,Active,Kiosk and Station,18.0,2022-07-13,Established,676,746,1422,70,79.0
+3354,58th & Spruce,5823 Spruce Street,39.95628,-75.2387,Active,3.0 Dock Station,17.0,2023-10-11,Recent,667,705,1372,38,80.7
+3418,Broad & Erie,1408 W Erie Avenue,40.00924,-75.15198,Active,3.0 Dock Station,16.0,2025-04-24,New,653,634,1287,-19,80.4
+3093,33rd & Diamond,2039 N. 33rd Street,39.98837,-75.18701,Active,Kiosk and Station,16.0,2016-04-28,Established,621,604,1225,-17,76.6
+3480,Wissahickon Transportation Center,4901 Ridge Ave,40.01516,-75.20717,Active,3.0 Dock Station,20.0,2026-07-20,New,615,604,1219,-11,61.0
+3281,Lindbergh & Wheeler,5498 Lindbergh Blvd,39.9323,-75.2162,Active,Kiosk and Station,15.0,2022-07-28,Established,611,597,1208,-14,80.5
+3431,"63rd St Station, MFL",6218 Market St,39.96239,-75.24522,Active,Kiosk and Station,15.0,2025-07-20,New,529,676,1205,147,80.3
+3417,Germantown & Huntingdon,,,,Active,,,2025-04-22,New,580,596,1176,16,
+3247,47th & Aspen - Lucien Blackwell,4681 Aspen Street,39.96538,-75.21514,Active,Kiosk and Station,16.0,2021-07-21,Established,607,557,1164,-50,72.8
+3233,Race & Franklin,200 N Franklin St,39.95509,-75.15172,Active,Kiosk and Station,11.0,2021-05-14,Established,543,539,1082,-4,98.4
+3413,47th & Lancaster,1045 N 47th St,39.97115,-75.21596,Active,Kiosk and Station,15.0,2025-11-05,New,558,508,1066,-50,71.1
+3096,29th & Dauphin,2301 N. 29th Street,39.99119,-75.17975,Active,Kiosk and Station,13.0,2016-04-29,Established,533,508,1041,-25,80.1
+3305,22nd & Lehigh,2105 W Lehigh Avenue,39.99569,-75.1671,Active,3.0 Dock Station,11.0,2023-01-30,Recent,472,486,958,14,87.1
+3282,10th & Nevada,2224 N 10th Street,39.98628,-75.14925,Active,Kiosk and Station,15.0,2022-07-21,Established,493,463,956,-30,63.7
+3196,25th & Diamond,2501 Diamond Street,39.98717,-75.17477,Active,Kiosk and Station,17.0,2019-04-18,Established,439,446,885,7,52.1
+3243,8th & Diamond,800 Diamond Street,39.9835,-75.14743,Inactive,Kiosk and Station,11.0,2021-07-08,Established,416,431,847,15,77.0
+3278,22nd & Sedgley,2517 N 22nd St,39.99301,-75.1681,Active,Kiosk and Station,10.0,2022-06-29,Established,414,397,811,-17,81.1
+3423,"Ridge & Pensdale, Kendrick Recreation Center",482 Pensdale St,40.02826,-75.21106,Active,3.0 Dock Station,15.0,2025-07-16,New,415,395,810,-20,54.0
+3404,57th & Master,1406 N 57th St,39.97347,-75.23491,Active,Kiosk and Station,14.0,2025-08-22,New,390,417,807,27,57.6
+3240,44th & Haverford,44th & Haverford,39.96277,-75.21185,Active,Kiosk and Station,12.0,2021-06-25,Established,415,391,806,-24,67.2
+3426,58th & Kingsessing,5805 Kingsessing Ave,39.93448,-75.22764,Active,Kiosk and Station,15.0,2025-12-18,New,376,429,805,53,53.7
+3391,54th & City Ave,2492 N 54th Street,39.99667,-75.23482,Active,3.0 Dock Station,13.0,2024-09-04,Recent,389,412,801,23,61.6
+3479,Water & Snyder,2101 S Water St,39.92133,-75.1474,Active,3.0 Dock Station,7.0,2026-07-02,New,382,399,781,17,111.6
+3351,12th & Cambria,1149 W Cambria Street,39.99655,-75.14991,Active,Kiosk and Station,18.0,2023-09-21,Recent,363,358,721,-5,40.1
+3444,23rd & Venango,2229 W Venango St,40.00959,-75.16596,Active,3.0 Dock Station,11.0,2025-11-12,New,334,316,650,-18,59.1
+3332,32nd & Allegheny,3159 W Allegheny Ave,40.00537,-75.18143,Active,3.0 Dock Station,11.0,2023-06-28,Recent,276,273,549,-3,49.9
+3455,Moyamensing & Bigler,1700 Bigler St,39.91486,-75.17691,Active,Kiosk and Station,5.0,2026-03-14,New,255,273,528,18,105.6
+3307,27th & Clearfield,3103 N 27th Street,40.0028,-75.174,Active,3.0 Dock Station,9.0,2023-02-03,Recent,268,252,520,-16,57.8
+3403,Wynnefield Station,5001 Wynnefield Avenue,39.99153,-75.22528,Active,Kiosk and Station,15.0,2025-04-10,New,244,276,520,32,34.7
+3446,Overbrook Station,6085 Drexel Rd,39.9906,-75.249,Active,3.0 Dock Station,13.0,2025-11-29,New,261,250,511,-11,39.3
+3432,"Manayunk & Conarroe, Fairview Park",4420 Manayunk Ave,40.03055,-75.21983,Active,3.0 Dock Station,10.0,2025-10-01,New,258,249,507,-9,50.7
+3460,70th & Elmwood,6941 Elmwood Ave,39.91751,-75.23722,Active,Kiosk and Station,13.0,2026-03-24,New,229,257,486,28,37.4
+3464,53rd & Poplar,5280 Poplar St,39.97031,-75.22688,Active,3.0 Dock Station,9.0,2026-04-09,New,231,240,471,9,52.3
+3463,Germantown & St Paul,4301 Germantown Ave,40.01944,-75.15584,Active,3.0 Dock Station,9.0,2026-04-07,New,223,244,467,21,51.9
+3453,60th & Columbia,5923 W Columbia Ave,39.98139,-75.24036,Active,Kiosk and Station,15.0,2026-03-18,New,226,226,452,0,30.1
+3412,Cobbs Creek & Florence,,,,Active,,,2025-05-30,New,186,258,444,72,
+3481,Fairmount & Delaware,2 Fairmount Ave,39.96094,-75.1373,Active,3.0 Dock Station,5.0,2026-07-27,New,213,209,422,-4,84.4
+3443,Terrace & Hermit,3903 Terrace St,40.02155,-75.21339,Active,3.0 Dock Station,10.0,2025-10-02,New,209,208,417,-1,41.7
+3428,57th & Diamond,2123 N 57th Street,39.98707,-75.23722,Active,Kiosk and Station,11.0,2025-12-07,New,205,191,396,-14,36.0
+3459,63rd & Buist,6334 Buist Ave,39.92232,-75.22694,Active,Kiosk and Station,12.0,2026-03-30,New,188,191,379,3,31.6
+3461,"69th & Guyer, James Finnegan Playground",2800 S 69th St,39.91532,-75.23281,Active,Kiosk and Station,13.0,2026-03-25,New,164,183,347,19,26.7
+3465,18th & Pike,38660 N. 18th St. ,40.01309,-75.15714,Active,3.0 Dock Station,11.0,2026-05-22,New,171,165,336,-6,30.5
+3306,28th & Lehigh,2820 W Lehigh Avenue,39.99683,-75.17761,Active,3.0 Dock Station,11.0,2023-01-31,Recent,153,162,315,9,28.6
+3472,Bryn Mawr & City Ave,2437 Bryn Mawr Avenue,39.99897,-75.23062,Active,3.0 Dock Station,3.0,2026-05-07,New,136,132,268,-4,89.3
+3485,13th & Oregon,2702 S 13th St,39.91632,-75.16948,Active,3.0 Dock Station,5.0,2026-08-19,New,117,119,236,2,47.2
+3486,3rd & Lehigh,280 W Lehigh Ave,39.99155,-75.13719,Active,Kiosk and Station,13.0,2026-09-08,New,88,79,167,-9,12.8
+3450,53rd & Morse,5300 Morse St,39.98525,-75.2287,Active,3.0 Dock Station,11.0,2026-04-28,New,68,63,131,-5,11.9
+3483,62nd & Woodland,6144 Woodland Ave,39.92866,-75.22984,Active,3.0 Dock Station,15.0,2026-08-26,New,53,58,111,5,7.4
+3471,65th & Woodland,2206 S 65th St,39.92535,-75.23422,Active,Kiosk and Station,13.0,2026-08-26,New,36,31,67,-5,5.2
+3487,Huntingdon & Fairhill,531 W Huntingdon St,39.99071,-75.1416,Active,Kiosk and Station,11.0,2026-09-09,New,33,27,60,-6,5.5
+3493,Wayne Junction,2094 Windrim Ave,40.02282,-75.15927,Active,3.0 Dock Station,14.0,2026-09-30,New,2,1,3,-1,0.2
+3364,12th & Filbert,,,,Inactive,,,2023-11-20,Recent,0,0,0,0,
+3206,18th & Chestnut,,,,Inactive,,,2019-08-29,Established,0,0,0,0,
+3494,,543 King Street,40.02343,-75.17759,,3.0 Dock Station,12.0,,,0,0,0,0,0.0
+3348,27th & Master,,,,Inactive,,,2023-08-22,Recent,0,0,0,0,
+3257,2nd & Snyder,,,,Inactive,,,2021-10-19,Established,0,0,0,0,
+3190,17th & Locust,,,,Inactive,,,2018-09-14,Established,0,0,0,0,
+3011,38th & Powelton,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3283,24th & Seybert,,,,Inactive,,,2023-01-18,Recent,0,0,0,0,
+3027,"40th Street Station, MFL",,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3504,,2601 S. Broad St,39.91808,-75.17081,,3.0 Dock Station,4.0,,,0,0,0,0,0.0
+3045,13th & Locust,,,,Inactive,,,2015-04-28,Established,0,0,0,0,
+3358,"Thompson & Palmer, Adaire School",,,,Inactive,,,2023-10-24,Recent,0,0,0,0,
+3309,"52nd Street Station, MFL",,,,Inactive,,,2023-02-07,Recent,0,0,0,0,
+3050,9th & Arch,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3071,"32nd & Baring, Drexel Park",,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3122,"24th & Cecil B. Moore, Cecil B. Moore Library",,,,Inactive,,,2016-04-27,Established,0,0,0,0,
+3502,,75 W Chelten Ave,40.03432,-75.17653,,3.0 Dock Station,15.0,,,0,0,0,0,0.0
+3043,"18th & Fernon, Aquinas Center",,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3095,29th & Diamond,,,,Inactive,,,2016-04-28,Established,0,0,0,0,
+3167,12th & Chestnut,,,,Inactive,,,2018-01-24,Established,0,0,0,0,
+3308,12th & Carpenter,,,,Inactive,,,2023-03-02,Recent,0,0,0,0,
+3330,Municipal Services Building,,,,Inactive,,,2023-06-21,Recent,0,0,0,0,
+3070,"Spring Garden Station, MFL",,,,Inactive,,,2015-04-29,Established,0,0,0,0,
+3380,American & Master,,,,Inactive,,,2024-02-27,Recent,0,0,0,0,
+3491,,152 E Chelten Avenue,40.03807,-75.17229,,3.0 Dock Station,15.0,,,0,0,0,0,0.0
+3036,2nd & Germantown,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3121,27th & Girard,,,,Inactive,,,2016-04-26,Established,0,0,0,0,
+3244,Broad & Carpenter,,,,Inactive,,,2021-07-15,Established,0,0,0,0,
+3500,,2 N 41st Street,39.95774,-75.20514,,3.0 Dock Station,4.0,,,0,0,0,0,0.0
+3105,Penn Treaty Park,,,,Inactive,,,2016-05-03,Established,0,0,0,0,
+3129,"The Children's Hospital of Philadelphia, Osler Circle",,,,Inactive,,,2016-05-24,Established,0,0,0,0,
+3214,Broad & Cecil B Moore,,,,Inactive,,,2020-09-22,Established,0,0,0,0,
+3048,Broad & Fitzwater,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3490,,1373 Frankford Ave ,39.97216,-75.13436,,3.0 Dock Station,20.0,,,0,0,0,0,0.0
+3366,57th & Westminster,,,,Inactive,,,2023-12-08,Recent,0,0,0,0,
+3499,School House & Cherry,3118 W School House Ln,40.02297,-75.18873,Active,3.0 Dock Station,13.0,2026-10-15,New,0,0,0,0,0.0
+3186,12th & Normandy,,,,Inactive,,,2018-06-19,Established,0,0,0,0,
+3195,18th & JFK Curbside,,,,Inactive,,,2019-04-06,Established,0,0,0,0,
+3013,6th & Fairmount,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3339,Pencoyd Bridge,,,,Inactive,,,2023-06-06,Recent,0,0,0,0,
+3355,Broad & Snyder,,,,Inactive,,,2023-10-12,Recent,0,0,0,0,
+3109,Parkside & Girard,,,,Inactive,,,2016-05-06,Established,0,0,0,0,
+3202,16th & Chestnut,,,,Inactive,,,2019-08-30,Established,0,0,0,0,
+3273,Ridge & Ferry,,,,Inactive,,,2022-05-08,Established,0,0,0,0,
+3377,21st & Passyunk,,,,Inactive,,,2024-02-20,Recent,0,0,0,0,
+3170,Grays Ferry & Pemberton,,,,Inactive,,,2017-06-05,Established,0,0,0,0,
+3311,4th & Oregon,,,,Inactive,,,2023-02-17,Recent,0,0,0,0,
+3317,30th & Reed,,,,Inactive,,,2023-03-05,Recent,0,0,0,0,
+3023,Rittenhouse Square,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3496,Wayne & Logan,4902 Wayne Ave,40.02458,-75.1664,Active,3.0 Dock Station,14.0,2026-10-14,New,0,0,0,0,0.0
+3103,"27th & Master, Athletic Recreation Center",,,,Inactive,,,2016-05-03,Established,0,0,0,0,
+3192,2nd & Fairmount,,,,Inactive,,,2018-08-14,Established,0,0,0,0,
+3506,,Rodin Museum,39.82759,-75.12473,,,0.0,,,0,0,0,0,
+3046,2nd & Market,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
+3108,15th & Market,,,,Inactive,,,2016-05-04,Established,0,0,0,0,
+3153,"Thompson & Palmer, Adaire School",,,,Inactive,,,2017-06-07,Established,0,0,0,0,
+3234,20th & Cuthbert,,,,Inactive,,,2021-05-11,Established,0,0,0,0,
+3488,,734 S 63rd St,39.9508,-75.24945,,3.0 Dock Station,16.0,,,0,0,0,0,0.0
+3343,21st & Washington,,,,Inactive,,,2023-07-20,Recent,0,0,0,0,

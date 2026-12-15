@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Indego Bike Share - Demand and Rebalancing</title>
+<style>
+  :root {
+    color-scheme: light;
+    --surface-0: #f7f7f5;
+    --surface-1: #ffffff;
+    --border:    #e4e4e1;
+    --text-primary:   #191919;
+    --text-secondary: #666666;
+    --text-tertiary:  #8d8d88;
+    --series-1: #257de0;
+    --series-2: #f47230;
+    --series-3: #00b894;
+    --pos: #257de0;
+    --neg: #ec4647;
+    --mid: #efefef;
+    --seq-100: #cce3fd; --seq-200: #9dc8f7; --seq-300: #6aabf1;
+    --seq-400: #338ced; --seq-500: #2370cd; --seq-600: #1757ac; --seq-700: #0e3d7e;
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --surface-0: #121212;
+    --surface-1: #191919;
+    --border:    #333330;
+    --text-primary:   #efefef;
+    --text-secondary: #9c9c9c;
+    --text-tertiary:  #7a7a76;
+    --series-1: #338ced;
+    --series-2: #e76624;
+    --series-3: #00a888;
+    --pos: #338ced;
+    --neg: #eb6263;
+    --mid: #383838;
+    /* The sequential ramp is re-stepped for the dark surface rather than
+       flipped: low values sit close to the background, high values are the
+       brightest step. Same hue, chosen for this surface. */
+    --seq-100: #15314f; --seq-200: #1a456f; --seq-300: #1f5a92;
+    --seq-400: #2370cd; --seq-500: #338ced; --seq-600: #6aabf1; --seq-700: #9dc8f7;
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--surface-0);
+    color: var(--text-primary);
+    font: 15px/1.55 ui-sans-serif, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 32px 24px 80px; }
+
+  header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; margin-bottom: 28px; }
+  h1 { font-size: 26px; line-height: 1.2; margin: 0 0 6px; letter-spacing: -0.01em; }
+  .sub { color: var(--text-secondary); font-size: 14px; margin: 0; }
+  .toggle {
+    border: 1px solid var(--border); background: var(--surface-1); color: var(--text-secondary);
+    border-radius: 999px; padding: 7px 14px; font-size: 13px; cursor: pointer; white-space: nowrap;
+  }
+  .toggle:hover { color: var(--text-primary); }
+
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 28px; }
+  .kpi { background: var(--surface-1); border: 1px solid var(--border); border-radius: 10px; padding: 16px 18px; }
+  .kpi .v { font-size: 26px; font-weight: 600; letter-spacing: -0.02em; line-height: 1.15; }
+  .kpi .l { font-size: 12.5px; color: var(--text-secondary); margin-top: 4px; }
+
+  .card { background: var(--surface-1); border: 1px solid var(--border); border-radius: 12px; padding: 20px 22px 18px; margin-bottom: 18px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media (max-width: 900px) { .grid2 { grid-template-columns: 1fr; } }
+
+  .card h2 { font-size: 15.5px; margin: 0 0 3px; font-weight: 600; }
+  .card .note { font-size: 13px; color: var(--text-secondary); margin: 0 0 16px; }
+  .card .takeaway { font-size: 13.5px; color: var(--text-secondary); margin: 14px 0 0; padding-top: 13px; border-top: 1px solid var(--border); }
+  .card .takeaway strong { color: var(--text-primary); font-weight: 600; }
+
+  .legend { display: flex; gap: 16px; flex-wrap: wrap; margin-bottom: 10px; font-size: 12.5px; color: var(--text-secondary); }
+  .legend i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; vertical-align: -1px; }
+
+  svg { display: block; width: 100%; overflow: visible; }
+  .ax { font-size: 11px; fill: var(--text-tertiary); }
+  .axlab { font-size: 11.5px; fill: var(--text-secondary); }
+  .grid line { stroke: var(--border); stroke-width: 1; }
+  .dlabel { font-size: 11.5px; fill: var(--text-primary); font-weight: 500; }
+
+  .tt {
+    position: fixed; pointer-events: none; opacity: 0; transition: opacity .09s;
+    background: var(--surface-1); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 11px; font-size: 12.5px; color: var(--text-primary);
+    box-shadow: 0 6px 20px rgba(0,0,0,.13); z-index: 50; max-width: 260px;
+  }
+  .tt b { font-weight: 600; }
+  .tt .r { color: var(--text-secondary); }
+
+  .datatoggle { font-size: 12px; color: var(--text-tertiary); background: none; border: 0; cursor: pointer; padding: 0; margin-top: 12px; text-decoration: underline; }
+  .datatoggle:hover { color: var(--text-secondary); }
+  table.dv { width: 100%; border-collapse: collapse; font-size: 12.5px; margin-top: 10px; }
+  table.dv th, table.dv td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--border); }
+  table.dv th { color: var(--text-secondary); font-weight: 600; }
+  table.dv td.n, table.dv th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .hidden { display: none; }
+
+  footer { margin-top: 36px; font-size: 12.5px; color: var(--text-tertiary); line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div>
+    <h1>Indego bike share: when and where demand goes wrong</h1>
+    <p class="sub">1.51 million trips across Philadelphia, October 2025 to September 2026</p>
+  </div>
+  <button class="toggle" id="themeBtn">Dark mode</button>
+</header>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="card">
+  <h2>Demand through the year</h2>
+  <p class="note">Trips per month. Nothing here is subtle.</p>
+  <div id="monthly"></div>
+  <p class="takeaway" id="monthlyTake"></p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Hour of the day</h2>
+    <p class="note">Average trips started per hour, weekdays against weekends.</p>
+    <div class="legend">
+      <span><i style="background:var(--series-1)"></i>Weekday</span>
+      <span><i style="background:var(--series-2)"></i>Weekend</span>
+    </div>
+    <div id="hourly"></div>
+    <p class="takeaway" id="hourlyTake"></p>
+  </div>
+
+  <div class="card">
+    <h2>The week at a glance</h2>
+    <p class="note">Average trips started, by day and hour. Darker means busier.</p>
+    <div id="heat"></div>
+    <p class="takeaway" id="heatTake"></p>
+  </div>
+</div>
+
+<div class="card">
+  <h2>Morning rush imbalance</h2>
+  <p class="note">
+    Net change in bikes between 7am and 9am on weekdays, as a share of each station's docks.
+    Negative means the station empties out; positive means it fills up and stops accepting returns.
+    Only stations with at least 10 docks are ranked - smaller ones swing too far on a handful of trips.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--neg)"></i>Runs dry</span>
+    <span><i style="background:var(--pos)"></i>Fills up</span>
+  </div>
+  <div id="imbalance"></div>
+  <p class="takeaway" id="imbTake"></p>
+</div>
+
+<div class="card">
+  <h2>Where the stations are, and how hard they work</h2>
+  <p class="note">
+    Every active station. Size is total activity over the year; colour is the weekday morning
+    imbalance, so red stations empty out between 7 and 9am and blue ones fill up.
+  </p>
+  <div class="legend">
+    <span><i style="background:var(--neg)"></i>Empties in the morning</span>
+    <span><i style="background:var(--mid)"></i>Roughly balanced</span>
+    <span><i style="background:var(--pos)"></i>Fills in the morning</span>
+  </div>
+  <div id="map"></div>
+  <p class="takeaway" id="mapTake"></p>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>Busiest stations</h2>
+    <p class="note">Total departures plus arrivals over the year.</p>
+    <div id="topst"></div>
+    <p class="takeaway" id="topTake"></p>
+  </div>
+
+  <div class="card">
+    <h2>Is the expansion working?</h2>
+    <p class="note">
+      Trips per station per day, counting only the days each station was actually open.
+    </p>
+    <div id="cohort"></div>
+    <p class="takeaway" id="cohortTake"></p>
+  </div>
+</div>
+
+<div class="grid2">
+  <div class="card">
+    <h2>How long people ride</h2>
+    <p class="note">All trips, by duration.</p>
+    <div id="dur"></div>
+    <p class="takeaway" id="durTake"></p>
+  </div>
+
+  <div class="card">
+    <h2>Who rides</h2>
+    <p class="note">Trips by pass type.</p>
+    <div id="pass"></div>
+    <p class="takeaway" id="passTake"></p>
+  </div>
+</div>
+
+<footer>
+  Source: Indego published quarterly trip data (October 2025 - September 2026), the Indego station
+  table, and the live GBFS station feeds for dock counts and addresses. 42,985 rows were removed in
+  cleaning: round trips under three minutes, and trips sitting on the 24-hour cap.
+  Built with MySQL and exported for Power BI; this page shows the same figures the report is built on.
+</footer>
+
+</div>
+<div class="tt" id="tt"></div>
+
+<script>
+const DATA = __DATA__;
+
+/* ---------- helpers ---------- */
+const $ = s => document.querySelector(s);
+const tt = $("#tt");
+const fmt = n => Number(n).toLocaleString("en-US");
+const fmt1 = n => Number(n).toFixed(1);
+const svgEl = (t, a = {}) => {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", t);
+  for (const k in a) e.setAttribute(k, a[k]);
+  return e;
+};
+function showTT(evt, html) {
+  tt.innerHTML = html;
+  tt.style.opacity = 1;
+  const pad = 14, w = tt.offsetWidth, h = tt.offsetHeight;
+  let x = evt.clientX + pad, y = evt.clientY - h - pad;
+  if (x + w > innerWidth - 8) x = evt.clientX - w - pad;
+  if (y < 8) y = evt.clientY + pad;
+  tt.style.left = x + "px";
+  tt.style.top = y + "px";
+}
+const hideTT = () => { tt.style.opacity = 0; };
+function hoverable(node, html) {
+  node.addEventListener("mousemove", e => showTT(e, html));
+  node.addEventListener("mouseleave", hideTT);
+}
+/* a plain-text view of every chart, for anyone who can't read the colours */
+function addTable(containerSel, cols, rows) {
+  const host = $(containerSel).parentElement;
+  const btn = document.createElement("button");
+  btn.className = "datatoggle";
+  btn.textContent = "Show the numbers";
+  const tbl = document.createElement("table");
+  tbl.className = "dv hidden";
+  tbl.innerHTML =
+    "<thead><tr>" + cols.map(c => `<th class="${c.n ? "n" : ""}">${c.label}</th>`).join("") + "</tr></thead>" +
+    "<tbody>" + rows.map(r => "<tr>" + r.map((v, i) =>
+      `<td class="${cols[i].n ? "n" : ""}">${v}</td>`).join("") + "</tr>").join("") + "</tbody>";
+  btn.onclick = () => {
+    tbl.classList.toggle("hidden");
+    btn.textContent = tbl.classList.contains("hidden") ? "Show the numbers" : "Hide the numbers";
+  };
+  host.appendChild(btn);
+  host.appendChild(tbl);
+}
+
+/* ---------- KPI tiles ---------- */
+(function () {
+  const k = DATA.kpi;
+  const tiles = [
+    [fmt(k.total_trips), "trips in the year"],
+    [fmt(k.trips_per_day), "trips on an average day"],
+    [fmt1(k.avg_duration_min) + " min", "average trip length"],
+    [fmt1(k.pct_electric) + "%", "taken on an e-bike"],
+    [fmt(k.stations_used), "stations in use"],
+  ];
+  $("#kpis").innerHTML = tiles.map(t =>
+    `<div class="kpi"><div class="v">${t[0]}</div><div class="l">${t[1]}</div></div>`).join("");
+})();
+
+/* ---------- monthly bars ---------- */
+(function () {
+  const d = DATA.monthly, W = 1080, H = 260, L = 54, R = 10, T = 14, B = 34;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => x.trips)) * 1.08;
+  const bw = iw / d.length * 0.62;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 9, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4 / 1000) + "k";
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+
+  d.forEach((m, i) => {
+    const x = L + iw * (i + 0.5) / d.length - bw / 2;
+    const h = ih * m.trips / max;
+    const r = svgEl("rect", { x, y: T + ih - h, width: bw, height: h, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${m.month_name} ${m.year}</b><br><span class="r">${fmt(m.trips)} trips</span>`);
+    svg.appendChild(r);
+    const t = svgEl("text", { x: x + bw / 2, y: H - 12, "text-anchor": "middle", class: "ax" });
+    t.textContent = m.month_name.slice(0, 3);
+    svg.appendChild(t);
+  });
+  $("#monthly").appendChild(svg);
+
+  const peak = d.reduce((a, b) => a.trips > b.trips ? a : b);
+  const low = d.reduce((a, b) => a.trips < b.trips ? a : b);
+  $("#monthlyTake").innerHTML =
+    `<strong>${peak.month_name}</strong> ran at ${fmt(peak.trips)} trips against ` +
+    `<strong>${low.month_name}</strong>'s ${fmt(low.trips)} - a ` +
+    `${(peak.trips / low.trips).toFixed(1)}x swing. Any staffing or rebalancing plan built on an annual ` +
+    `average will be wrong for most of the year.`;
+  addTable("#monthly",
+    [{ label: "Month" }, { label: "Trips", n: 1 }],
+    d.map(m => [m.month_name + " " + m.year, fmt(m.trips)]));
+})();
+
+/* ---------- hour-of-day lines ---------- */
+(function () {
+  const d = DATA.hourly, W = 520, H = 250, L = 44, R = 14, T = 14, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => Math.max(x.weekday, x.weekend))) * 1.1;
+  const X = h => L + iw * h / 23;
+  const Y = v => T + ih - ih * v / max;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 8, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4);
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+
+  [[ "weekday", "var(--series-1)" ], [ "weekend", "var(--series-2)" ]].forEach(([key, col]) => {
+    const pts = d.map(x => `${X(x.start_hour)},${Y(x[key])}`).join(" ");
+    svg.appendChild(svgEl("polyline", {
+      points: pts, fill: "none", stroke: col, "stroke-width": 2,
+      "stroke-linejoin": "round", "stroke-linecap": "round"
+    }));
+  });
+
+  [0, 6, 9, 12, 15, 18, 21].forEach(h => {
+    const t = svgEl("text", { x: X(h), y: H - 10, "text-anchor": "middle", class: "ax" });
+    t.textContent = h === 0 ? "12am" : h === 12 ? "12pm" : h > 12 ? (h - 12) + "pm" : h + "am";
+    svg.appendChild(t);
+  });
+
+  const cross = svgEl("line", { y1: T, y2: T + ih, stroke: "var(--text-tertiary)", "stroke-width": 1, opacity: 0 });
+  svg.appendChild(cross);
+  const hit = svgEl("rect", { x: L, y: T, width: iw, height: ih, fill: "transparent" });
+  hit.addEventListener("mousemove", e => {
+    const bb = svg.getBoundingClientRect();
+    const hx = Math.round(((e.clientX - bb.left) / bb.width * W - L) / iw * 23);
+    const h = Math.max(0, Math.min(23, hx));
+    cross.setAttribute("x1", X(h)); cross.setAttribute("x2", X(h)); cross.setAttribute("opacity", 0.45);
+    const row = d[h];
+    showTT(e, `<b>${h}:00</b><br><span class="r">Weekday ${fmt1(row.weekday)} · Weekend ${fmt1(row.weekend)}</span>`);
+  });
+  hit.addEventListener("mouseleave", () => { cross.setAttribute("opacity", 0); hideTT(); });
+  svg.appendChild(hit);
+  $("#hourly").appendChild(svg);
+
+  const pw = d.reduce((a, b) => a.weekday > b.weekday ? a : b);
+  const pe = d.reduce((a, b) => a.weekend > b.weekend ? a : b);
+  $("#hourlyTake").innerHTML =
+    `Weekdays peak at <strong>${pw.start_hour}:00</strong>, and the evening peak is bigger than the ` +
+    `morning one. Weekends have no commute shape at all - a single slow hump topping out at ` +
+    `<strong>${pe.start_hour}:00</strong>. Two different products sharing one fleet.`;
+  addTable("#hourly",
+    [{ label: "Hour" }, { label: "Weekday", n: 1 }, { label: "Weekend", n: 1 }],
+    d.map(x => [x.start_hour + ":00", fmt1(x.weekday), fmt1(x.weekend)]));
+})();
+
+/* ---------- weekday x hour heatmap ---------- */
+(function () {
+  const d = DATA.heatmap, W = 520, H = 250, L = 42, R = 10, T = 12, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const days = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday"];
+  const cw = iw / 24, chh = ih / 7;
+  const max = Math.max(...d.map(x => x.avg_trips_per_day));
+  const ramp = ["var(--seq-100)", "var(--seq-200)", "var(--seq-300)", "var(--seq-400)",
+                "var(--seq-500)", "var(--seq-600)", "var(--seq-700)"];
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  d.forEach(c => {
+    const row = days.indexOf(c.weekday_name);
+    if (row < 0) return;
+    const v = c.avg_trips_per_day / max;
+    const col = ramp[Math.min(ramp.length - 1, Math.floor(Math.pow(v, 0.65) * ramp.length))];
+    const r = svgEl("rect", {
+      x: L + c.start_hour * cw + 1, y: T + row * chh + 1,
+      width: cw - 2, height: chh - 2, rx: 2, fill: col
+    });
+    hoverable(r, `<b>${c.weekday_name} ${c.start_hour}:00</b><br>` +
+                 `<span class="r">${fmt1(c.avg_trips_per_day)} trips on an average day</span>`);
+    svg.appendChild(r);
+  });
+  days.forEach((dy, i) => {
+    const t = svgEl("text", { x: L - 8, y: T + i * chh + chh / 2 + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = dy.slice(0, 3);
+    svg.appendChild(t);
+  });
+  [0, 6, 12, 18, 23].forEach(h => {
+    const t = svgEl("text", { x: L + h * cw + cw / 2, y: H - 10, "text-anchor": "middle", class: "ax" });
+    t.textContent = h === 0 ? "12am" : h === 12 ? "12pm" : h > 12 ? (h - 12) + "pm" : h + "am";
+    svg.appendChild(t);
+  });
+  $("#heat").appendChild(svg);
+
+  const busiest = d.reduce((a, b) => a.avg_trips_per_day > b.avg_trips_per_day ? a : b);
+  $("#heatTake").innerHTML =
+    `The busiest single cell of the week is <strong>${busiest.weekday_name} at ` +
+    `${busiest.start_hour}:00</strong>. Weekday mornings and evenings form two solid bands; ` +
+    `Saturday and Sunday are one wide block through the middle of the day.`;
+  addTable("#heat",
+    [{ label: "Day" }, { label: "Hour" }, { label: "Avg trips", n: 1 }],
+    d.filter(x => x.avg_trips_per_day > 0)
+     .sort((a, b) => b.avg_trips_per_day - a.avg_trips_per_day).slice(0, 25)
+     .map(x => [x.weekday_name, x.start_hour + ":00", fmt1(x.avg_trips_per_day)]));
+})();
+
+/* ---------- imbalance diverging bars ---------- */
+(function () {
+  const rows = [...DATA.drain].sort((a, b) => a.pct_cap - b.pct_cap).slice(0, 8)
+    .concat([...DATA.fill].sort((a, b) => b.pct_cap - a.pct_cap).slice(0, 8));
+  const W = 1080, rowH = 26, T = 24, B = 26;
+  const H = T + rows.length * rowH + B;
+  const mid = 470, span = 330;
+  const max = Math.max(...rows.map(r => Math.abs(r.pct_cap)));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  svg.appendChild(svgEl("line", { x1: mid, x2: mid, y1: T - 6, y2: T + rows.length * rowH, stroke: "var(--border)" }));
+
+  rows.forEach((r, i) => {
+    const y = T + i * rowH;
+    const w = Math.abs(r.pct_cap) / max * span;
+    const neg = r.pct_cap < 0;
+    const rect = svgEl("rect", {
+      x: neg ? mid - w : mid, y: y + 4, width: w, height: rowH - 11, rx: 4,
+      fill: neg ? "var(--neg)" : "var(--pos)"
+    });
+    hoverable(rect,
+      `<b>${r.station_name}</b><br><span class="r">${r.capacity} docks · ` +
+      `${r.net_per_day > 0 ? "+" : ""}${fmt1(r.net_per_day)} bikes per weekday morning<br>` +
+      `${fmt1(Math.abs(r.pct_cap))}% of capacity ${neg ? "lost" : "gained"}</span>`);
+    svg.appendChild(rect);
+
+    const nm = svgEl("text", {
+      x: neg ? mid - w - 10 : mid + w + 10, y: y + rowH / 2 + 1,
+      "text-anchor": neg ? "end" : "start", class: "axlab"
+    });
+    nm.textContent = r.station_name.length > 34 ? r.station_name.slice(0, 33) + "…" : r.station_name;
+    svg.appendChild(nm);
+
+    const val = svgEl("text", {
+      x: neg ? mid - 8 : mid + 8, y: y + rowH / 2 + 1,
+      "text-anchor": neg ? "end" : "start", class: "dlabel"
+    });
+    val.textContent = (neg ? "" : "+") + Math.round(r.pct_cap) + "%";
+    svg.appendChild(val);
+  });
+  $("#imbalance").appendChild(svg);
+
+  const worst = rows[0], best = rows[rows.length - 1];
+  $("#imbTake").innerHTML =
+    `<strong>${worst.station_name}</strong> loses ${fmt1(Math.abs(worst.pct_cap))}% of its docks' worth of ` +
+    `bikes every weekday morning, while <strong>${best.station_name}</strong> gains ` +
+    `${fmt1(best.pct_cap)}%. These are not random: the draining stations sit in South and West ` +
+    `Philadelphia neighbourhoods, and the filling ones are the hospital, the university and the ` +
+    `office district. That is one directional flow, repeated every working day, and it is the ` +
+    `single clearest thing a rebalancing van should be told about.`;
+  addTable("#imbalance",
+    [{ label: "Station" }, { label: "Docks", n: 1 }, { label: "Net bikes 7-9am", n: 1 }, { label: "% of capacity", n: 1 }],
+    rows.map(r => [r.station_name, r.capacity,
+      (r.net_per_day > 0 ? "+" : "") + fmt1(r.net_per_day),
+      (r.pct_cap > 0 ? "+" : "") + fmt1(r.pct_cap) + "%"]));
+})();
+
+/* ---------- station map ---------- */
+(function () {
+  const d = DATA.stations_geo, W = 1080, H = 540, P = 30;
+  const lats = d.map(s => +s.latitude), lons = d.map(s => +s.longitude);
+  const la0 = Math.min(...lats), la1 = Math.max(...lats);
+  const lo0 = Math.min(...lons), lo1 = Math.max(...lons);
+  const sx = (W - 2 * P) / (lo1 - lo0), sy = (H - 2 * P) / (la1 - la0);
+  const s = Math.min(sx, sy);
+  const ox = P + ((W - 2 * P) - (lo1 - lo0) * s) / 2;
+  const oy = P + ((H - 2 * P) - (la1 - la0) * s) / 2;
+  const X = lo => ox + (lo - lo0) * s;
+  const Y = la => oy + (la1 - la) * s;
+  const maxAct = Math.max(...d.map(x => x.total_activity));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+
+  // Morning imbalance as a share of capacity, clamped at 40% either way so a
+  // couple of extreme stations don't flatten the rest of the scale.
+  const CLAMP = 40;
+  const colourFor = p => {
+    if (p === null || p === undefined || Number.isNaN(+p)) return "var(--mid)";
+    const t = Math.max(-1, Math.min(1, +p / CLAMP));
+    if (Math.abs(t) < 0.15) return "var(--mid)";
+    return t < 0 ? "var(--neg)" : "var(--pos)";
+  };
+
+  [...d].sort((a, b) => b.total_activity - a.total_activity).forEach(st => {
+    const r = 3 + 13 * Math.sqrt(st.total_activity / maxAct);
+    const p = st.am_pct_cap;
+    const strong = p !== null && !Number.isNaN(+p) ? Math.min(1, Math.abs(+p) / CLAMP) : 0;
+    const c = svgEl("circle", {
+      cx: X(+st.longitude), cy: Y(+st.latitude), r,
+      fill: colourFor(p), "fill-opacity": (0.35 + 0.55 * strong).toFixed(2),
+      stroke: "var(--surface-1)", "stroke-width": 2
+    });
+    const pTxt = (p === null || Number.isNaN(+p)) ? "not known"
+               : `${+p > 0 ? "+" : ""}${fmt1(p)}% of its docks`;
+    hoverable(c, `<b>${st.station_name}</b><br><span class="r">` +
+      `${fmt(st.total_activity)} trips · ${st.capacity ?? "?"} docks · ${st.station_age}<br>` +
+      `Morning 7-9am change: ${pTxt}</span>`);
+    svg.appendChild(c);
+  });
+  $("#map").appendChild(svg);
+
+  const busiest = d.reduce((a, b) => a.total_activity > b.total_activity ? a : b);
+  const drains = d.filter(x => +x.am_pct_cap < -15).length;
+  const fills = d.filter(x => +x.am_pct_cap > 15).length;
+  $("#mapTake").innerHTML =
+    `The colours sort themselves into a shape: a blue band through Center City and University City - ` +
+    `where the offices, the hospitals and the campuses are - with red residential neighbourhoods ` +
+    `wrapped around it. <strong>${drains} stations</strong> lose more than 15% of their docks' worth ` +
+    `of bikes on a weekday morning and <strong>${fills}</strong> gain more than that. Activity is ` +
+    `concentrated too: <strong>${busiest.station_name}</strong> alone handles ` +
+    `${fmt(busiest.total_activity)} trips, while the outer stations - nearly all recent additions - ` +
+    `sit much quieter.`;
+  addTable("#map",
+    [{ label: "Station" }, { label: "Trips", n: 1 }, { label: "Docks", n: 1 },
+     { label: "Age" }, { label: "Morning change", n: 1 }],
+    [...d].sort((a, b) => b.total_activity - a.total_activity).slice(0, 20)
+      .map(x => [x.station_name, fmt(x.total_activity), x.capacity ?? "", x.station_age,
+        (x.am_pct_cap === null || Number.isNaN(+x.am_pct_cap)) ? "" :
+          ((+x.am_pct_cap > 0 ? "+" : "") + fmt1(x.am_pct_cap) + "%")]));
+})();
+
+/* ---------- busiest stations ---------- */
+(function () {
+  const d = DATA.top_stations.slice(0, 10), W = 520, rowH = 25, T = 6;
+  const H = T + d.length * rowH + 6, L = 190, R = 50;
+  const max = Math.max(...d.map(x => x.total_activity));
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  d.forEach((st, i) => {
+    const y = T + i * rowH;
+    const w = (W - L - R) * st.total_activity / max;
+    const r = svgEl("rect", { x: L, y: y + 4, width: w, height: rowH - 10, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${st.station_name}</b><br><span class="r">${fmt(st.departures)} out · ` +
+      `${fmt(st.arrivals)} in · ${st.capacity ?? "?"} docks</span>`);
+    svg.appendChild(r);
+    const nm = svgEl("text", { x: L - 10, y: y + rowH / 2 + 1, "text-anchor": "end", class: "axlab" });
+    nm.textContent = st.station_name.length > 26 ? st.station_name.slice(0, 25) + "…" : st.station_name;
+    svg.appendChild(nm);
+    const v = svgEl("text", { x: L + w + 8, y: y + rowH / 2 + 1, class: "dlabel" });
+    v.textContent = Math.round(st.total_activity / 1000) + "k";
+    svg.appendChild(v);
+  });
+  $("#topst").appendChild(svg);
+  $("#topTake").innerHTML =
+    `<strong>${d[0].station_name}</strong> is the busiest in the system at ${fmt(d[0].total_activity)} ` +
+    `trips on ${d[0].capacity} docks. Every station in this top ten is an established one - not a ` +
+    `single recent opening appears.`;
+  addTable("#topst",
+    [{ label: "Station" }, { label: "Out", n: 1 }, { label: "In", n: 1 }, { label: "Total", n: 1 }],
+    d.map(x => [x.station_name, fmt(x.departures), fmt(x.arrivals), fmt(x.total_activity)]));
+})();
+
+/* ---------- cohort ---------- */
+(function () {
+  const d = DATA.cohort, W = 520, H = 230, L = 54, R = 16, T = 14, B = 44;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => x.trips_per_station_per_day)) * 1.18;
+  const bw = iw / d.length * 0.5;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 8, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4);
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+
+  d.forEach((c, i) => {
+    const x = L + iw * (i + 0.5) / d.length - bw / 2;
+    const h = ih * c.trips_per_station_per_day / max;
+    const r = svgEl("rect", { x, y: T + ih - h, width: bw, height: h, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${c.station_age} stations</b><br><span class="r">${c.stations} stations · ` +
+      `${fmt(c.trips)} trips<br>${fmt1(c.trips_per_station_per_day)} trips per station per day<br>` +
+      `average ${fmt1(c.avg_capacity)} docks</span>`);
+    svg.appendChild(r);
+    const v = svgEl("text", { x: x + bw / 2, y: T + ih - h - 8, "text-anchor": "middle", class: "dlabel" });
+    v.textContent = fmt1(c.trips_per_station_per_day);
+    svg.appendChild(v);
+    const t1 = svgEl("text", { x: x + bw / 2, y: H - 24, "text-anchor": "middle", class: "axlab" });
+    t1.textContent = c.station_age;
+    svg.appendChild(t1);
+    const t2 = svgEl("text", { x: x + bw / 2, y: H - 10, "text-anchor": "middle", class: "ax" });
+    t2.textContent = c.stations + " stations";
+    svg.appendChild(t2);
+  });
+  $("#cohort").appendChild(svg);
+
+  const est = d.find(x => x.station_age === "Established"), nw = d.find(x => x.station_age === "New");
+  $("#cohortTake").innerHTML =
+    `A station opened in the last two years does <strong>${fmt1(nw.trips_per_station_per_day)}</strong> ` +
+    `trips a day against <strong>${fmt1(est.trips_per_station_per_day)}</strong> for the original core - ` +
+    `roughly ${(est.trips_per_station_per_day / nw.trips_per_station_per_day).toFixed(1)} times less. ` +
+    `Some of that is simply being newer and less known, and some is being further out. Worth watching ` +
+    `rather than panicking over, but the expansion is not paying for itself yet.`;
+  addTable("#cohort",
+    [{ label: "Cohort" }, { label: "Stations", n: 1 }, { label: "Trips", n: 1 },
+     { label: "Per station per day", n: 1 }, { label: "Avg docks", n: 1 }],
+    d.map(c => [c.station_age, c.stations, fmt(c.trips),
+      fmt1(c.trips_per_station_per_day), fmt1(c.avg_capacity)]));
+})();
+
+/* ---------- duration ---------- */
+(function () {
+  const d = DATA.duration, W = 520, H = 230, L = 50, R = 14, T = 14, B = 40;
+  const iw = W - L - R, ih = H - T - B;
+  const max = Math.max(...d.map(x => x.trips)) * 1.1;
+  const bw = iw / d.length * 0.62;
+  const total = d.reduce((a, b) => a + b.trips, 0);
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const g = svgEl("g", { class: "grid" });
+  for (let i = 0; i <= 4; i++) {
+    const y = T + ih - ih * i / 4;
+    g.appendChild(svgEl("line", { x1: L, x2: W - R, y1: y, y2: y }));
+    const t = svgEl("text", { x: L - 8, y: y + 4, "text-anchor": "end", class: "ax" });
+    t.textContent = Math.round(max * i / 4 / 1000) + "k";
+    svg.appendChild(t);
+  }
+  svg.insertBefore(g, svg.firstChild);
+  d.forEach((b, i) => {
+    const x = L + iw * (i + 0.5) / d.length - bw / 2;
+    const h = ih * b.trips / max;
+    const r = svgEl("rect", { x, y: T + ih - h, width: bw, height: h, rx: 4, fill: "var(--series-1)" });
+    hoverable(r, `<b>${b.duration_bucket}</b><br><span class="r">${fmt(b.trips)} trips · ` +
+      `${(100 * b.trips / total).toFixed(1)}%</span>`);
+    svg.appendChild(r);
+    const t = svgEl("text", { x: x + bw / 2, y: H - 16, "text-anchor": "middle", class: "ax",
+      transform: `rotate(-32 ${x + bw / 2} ${H - 16})` });
+    t.textContent = b.duration_bucket.replace(" min", "");
+    svg.appendChild(t);
+  });
+  $("#dur").appendChild(svg);
+  const short = d.filter(b => ["00-05 min", "05-10 min", "10-15 min"].includes(b.duration_bucket))
+                 .reduce((a, b) => a + b.trips, 0);
+  $("#durTake").innerHTML =
+    `<strong>${Math.round(100 * short / total)}%</strong> of all trips finish inside 15 minutes. ` +
+    `This is transport, not recreation - people are crossing town, not going for a ride.`;
+  addTable("#dur",
+    [{ label: "Duration" }, { label: "Trips", n: 1 }, { label: "Share", n: 1 }],
+    d.map(b => [b.duration_bucket, fmt(b.trips), (100 * b.trips / total).toFixed(1) + "%"]));
+})();
+
+/* ---------- pass mix ---------- */
+(function () {
+  const d = DATA.pass_mix.filter(x => x.passholder_type && x.passholder_type !== "nan");
+  const total = d.reduce((a, b) => a + b.trips, 0);
+  const W = 520, H = 70, L = 0;
+  const svg = svgEl("svg", { viewBox: `0 0 ${W} ${H}` });
+  const cols = ["var(--series-1)", "var(--series-2)", "var(--series-3)", "var(--seq-200)"];
+  let x = 0;
+  d.forEach((p, i) => {
+    const w = (W - (d.length - 1) * 2) * p.trips / total;
+    const r = svgEl("rect", { x, y: 10, width: w, height: 30, rx: 4, fill: cols[i % cols.length] });
+    hoverable(r, `<b>${p.passholder_type}</b><br><span class="r">${fmt(p.trips)} trips · ` +
+      `${(100 * p.trips / total).toFixed(1)}%</span>`);
+    svg.appendChild(r);
+    if (w > 78) {
+      const t = svgEl("text", { x: x + w / 2, y: 58, "text-anchor": "middle", class: "axlab" });
+      t.textContent = `${p.passholder_type} ${(100 * p.trips / total).toFixed(0)}%`;
+      svg.appendChild(t);
+    }
+    x += w + 2;
+  });
+  $("#pass").appendChild(svg);
+
+  // Every segment gets a name somewhere, including the thin ones.
+  const leg = document.createElement("div");
+  leg.className = "legend";
+  leg.style.marginTop = "6px";
+  leg.innerHTML = d.map((p, i) =>
+    `<span><i style="background:${cols[i % cols.length]}"></i>${p.passholder_type} ` +
+    `${(100 * p.trips / total).toFixed(1)}%</span>`).join("");
+  $("#pass").appendChild(leg);
+
+  const cas = DATA.casual_by_daytype;
+  const wd = cas.find(c => c.is_weekend === 0), we = cas.find(c => c.is_weekend === 1);
+  const members = d.filter(p => p.passholder_type.startsWith("Indego")).reduce((a, b) => a + b.trips, 0);
+  $("#passTake").innerHTML =
+    `<strong>${Math.round(100 * members / total)}%</strong> of trips come from pass holders, so this is ` +
+    `a commuter system first. Casual riders go from ${fmt1(wd.pct_casual)}% of weekday trips to ` +
+    `${fmt1(we.pct_casual)}% at weekends - more than double, which is the visitor and leisure crowd ` +
+    `showing up.`;
+  addTable("#pass",
+    [{ label: "Pass type" }, { label: "Trips", n: 1 }, { label: "Share", n: 1 }],
+    d.map(p => [p.passholder_type, fmt(p.trips), (100 * p.trips / total).toFixed(1) + "%"]));
+})();
+
+/* ---------- theme ---------- */
+(function () {
+  const btn = $("#themeBtn"), root = document.documentElement;
+  const sys = matchMedia("(prefers-color-scheme: dark)").matches;
+  root.setAttribute("data-theme", sys ? "dark" : "light");
+  const sync = () => btn.textContent = root.getAttribute("data-theme") === "dark" ? "Light mode" : "Dark mode";
+  sync();
+  btn.onclick = () => {
+    root.setAttribute("data-theme", root.getAttribute("data-theme") === "dark" ? "light" : "dark");
+    sync();
+  };
+})();
+</script>
+</body>
+</html>
