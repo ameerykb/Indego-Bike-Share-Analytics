@@ -335,21 +335,21 @@ station_id,station_name,address,latitude,longitude,status,station_type,capacity,
 3493,Wayne Junction,2094 Windrim Ave,40.02282,-75.15927,Active,3.0 Dock Station,14.0,2026-09-30,New,2,1,3,-1,0.2
 3364,12th & Filbert,,,,Inactive,,,2023-11-20,Recent,0,0,0,0,
 3206,18th & Chestnut,,,,Inactive,,,2019-08-29,Established,0,0,0,0,
-3494,,543 King Street,40.02343,-75.17759,,3.0 Dock Station,12.0,,,0,0,0,0,0.0
+3494,,543 King Street,40.02343,-75.17759,,3.0 Dock Station,12.0,,Unknown,0,0,0,0,0.0
 3348,27th & Master,,,,Inactive,,,2023-08-22,Recent,0,0,0,0,
 3257,2nd & Snyder,,,,Inactive,,,2021-10-19,Established,0,0,0,0,
 3190,17th & Locust,,,,Inactive,,,2018-09-14,Established,0,0,0,0,
 3011,38th & Powelton,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
 3283,24th & Seybert,,,,Inactive,,,2023-01-18,Recent,0,0,0,0,
 3027,"40th Street Station, MFL",,,,Inactive,,,2015-04-23,Established,0,0,0,0,
-3504,,2601 S. Broad St,39.91808,-75.17081,,3.0 Dock Station,4.0,,,0,0,0,0,0.0
+3504,,2601 S. Broad St,39.91808,-75.17081,,3.0 Dock Station,4.0,,Unknown,0,0,0,0,0.0
 3045,13th & Locust,,,,Inactive,,,2015-04-28,Established,0,0,0,0,
 3358,"Thompson & Palmer, Adaire School",,,,Inactive,,,2023-10-24,Recent,0,0,0,0,
 3309,"52nd Street Station, MFL",,,,Inactive,,,2023-02-07,Recent,0,0,0,0,
 3050,9th & Arch,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
 3071,"32nd & Baring, Drexel Park",,,,Inactive,,,2015-04-23,Established,0,0,0,0,
 3122,"24th & Cecil B. Moore, Cecil B. Moore Library",,,,Inactive,,,2016-04-27,Established,0,0,0,0,
-3502,,75 W Chelten Ave,40.03432,-75.17653,,3.0 Dock Station,15.0,,,0,0,0,0,0.0
+3502,,75 W Chelten Ave,40.03432,-75.17653,,3.0 Dock Station,15.0,,Unknown,0,0,0,0,0.0
 3043,"18th & Fernon, Aquinas Center",,,,Inactive,,,2015-04-23,Established,0,0,0,0,
 3095,29th & Diamond,,,,Inactive,,,2016-04-28,Established,0,0,0,0,
 3167,12th & Chestnut,,,,Inactive,,,2018-01-24,Established,0,0,0,0,
@@ -357,16 +357,16 @@ station_id,station_name,address,latitude,longitude,status,station_type,capacity,
 3330,Municipal Services Building,,,,Inactive,,,2023-06-21,Recent,0,0,0,0,
 3070,"Spring Garden Station, MFL",,,,Inactive,,,2015-04-29,Established,0,0,0,0,
 3380,American & Master,,,,Inactive,,,2024-02-27,Recent,0,0,0,0,
-3491,,152 E Chelten Avenue,40.03807,-75.17229,,3.0 Dock Station,15.0,,,0,0,0,0,0.0
+3491,,152 E Chelten Avenue,40.03807,-75.17229,,3.0 Dock Station,15.0,,Unknown,0,0,0,0,0.0
 3036,2nd & Germantown,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
 3121,27th & Girard,,,,Inactive,,,2016-04-26,Established,0,0,0,0,
 3244,Broad & Carpenter,,,,Inactive,,,2021-07-15,Established,0,0,0,0,
-3500,,2 N 41st Street,39.95774,-75.20514,,3.0 Dock Station,4.0,,,0,0,0,0,0.0
+3500,,2 N 41st Street,39.95774,-75.20514,,3.0 Dock Station,4.0,,Unknown,0,0,0,0,0.0
 3105,Penn Treaty Park,,,,Inactive,,,2016-05-03,Established,0,0,0,0,
 3129,"The Children's Hospital of Philadelphia, Osler Circle",,,,Inactive,,,2016-05-24,Established,0,0,0,0,
 3214,Broad & Cecil B Moore,,,,Inactive,,,2020-09-22,Established,0,0,0,0,
 3048,Broad & Fitzwater,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
-3490,,1373 Frankford Ave ,39.97216,-75.13436,,3.0 Dock Station,20.0,,,0,0,0,0,0.0
+3490,,1373 Frankford Ave ,39.97216,-75.13436,,3.0 Dock Station,20.0,,Unknown,0,0,0,0,0.0
 3366,57th & Westminster,,,,Inactive,,,2023-12-08,Recent,0,0,0,0,
 3499,School House & Cherry,3118 W School House Ln,40.02297,-75.18873,Active,3.0 Dock Station,13.0,2026-10-15,New,0,0,0,0,0.0
 3186,12th & Normandy,,,,Inactive,,,2018-06-19,Established,0,0,0,0,
@@ -385,10 +385,10 @@ station_id,station_name,address,latitude,longitude,status,station_type,capacity,
 3496,Wayne & Logan,4902 Wayne Ave,40.02458,-75.1664,Active,3.0 Dock Station,14.0,2026-10-14,New,0,0,0,0,0.0
 3103,"27th & Master, Athletic Recreation Center",,,,Inactive,,,2016-05-03,Established,0,0,0,0,
 3192,2nd & Fairmount,,,,Inactive,,,2018-08-14,Established,0,0,0,0,
-3506,,Rodin Museum,39.82759,-75.12473,,,0.0,,,0,0,0,0,
+3506,,Rodin Museum,39.82759,-75.12473,,,0.0,,Unknown,0,0,0,0,
 3046,2nd & Market,,,,Inactive,,,2015-04-23,Established,0,0,0,0,
 3108,15th & Market,,,,Inactive,,,2016-05-04,Established,0,0,0,0,
 3153,"Thompson & Palmer, Adaire School",,,,Inactive,,,2017-06-07,Established,0,0,0,0,
 3234,20th & Cuthbert,,,,Inactive,,,2021-05-11,Established,0,0,0,0,
-3488,,734 S 63rd St,39.9508,-75.24945,,3.0 Dock Station,16.0,,,0,0,0,0,0.0
+3488,,734 S 63rd St,39.9508,-75.24945,,3.0 Dock Station,16.0,,Unknown,0,0,0,0,0.0
 3343,21st & Washington,,,,Inactive,,,2023-07-20,Recent,0,0,0,0,

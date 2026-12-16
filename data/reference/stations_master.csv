@@ -381,15 +381,15 @@ station_id,station_name,go_live_date,status,address,lat_feed,lon_feed,station_ty
 3485,13th & Oregon,2026-08-19,Active,2702 S 13th St,39.91632,-75.16948,3.0 Dock Station,5.0,0.0,5.0,1.0,New
 3486,3rd & Lehigh,2026-09-08,Active,280 W Lehigh Ave,39.99155,-75.13719,Kiosk and Station,3.0,10.0,13.0,1.0,New
 3487,Huntingdon & Fairhill,2026-09-09,Active,531 W Huntingdon St,39.99071,-75.1416,Kiosk and Station,4.0,7.0,11.0,1.0,New
-3488,,,,734 S 63rd St,39.9508,-75.24945,3.0 Dock Station,7.0,9.0,16.0,1.0,
+3488,,,,734 S 63rd St,39.9508,-75.24945,3.0 Dock Station,7.0,9.0,16.0,1.0,Unknown
 3489,30th Street Station South,2026-09-01,Active,2970 Market St. ,39.9546,-75.18243,3.0 Dock Station,21.0,0.0,21.0,1.0,New
-3490,,,,1373 Frankford Ave ,39.97216,-75.13436,3.0 Dock Station,3.0,17.0,20.0,1.0,
-3491,,,,152 E Chelten Avenue,40.03807,-75.17229,3.0 Dock Station,0.0,15.0,15.0,1.0,
+3490,,,,1373 Frankford Ave ,39.97216,-75.13436,3.0 Dock Station,3.0,17.0,20.0,1.0,Unknown
+3491,,,,152 E Chelten Avenue,40.03807,-75.17229,3.0 Dock Station,0.0,15.0,15.0,1.0,Unknown
 3493,Wayne Junction,2026-09-30,Active,2094 Windrim Ave,40.02282,-75.15927,3.0 Dock Station,3.0,11.0,14.0,1.0,New
-3494,,,,543 King Street,40.02343,-75.17759,3.0 Dock Station,4.0,8.0,12.0,1.0,
+3494,,,,543 King Street,40.02343,-75.17759,3.0 Dock Station,4.0,8.0,12.0,1.0,Unknown
 3496,Wayne & Logan,2026-10-14,Active,4902 Wayne Ave,40.02458,-75.1664,3.0 Dock Station,6.0,8.0,14.0,1.0,New
 3499,School House & Cherry,2026-10-15,Active,3118 W School House Ln,40.02297,-75.18873,3.0 Dock Station,2.0,11.0,13.0,1.0,New
-3500,,,,2 N 41st Street,39.95774,-75.20514,3.0 Dock Station,2.0,2.0,4.0,1.0,
-3502,,,,75 W Chelten Ave,40.03432,-75.17653,3.0 Dock Station,1.0,14.0,15.0,1.0,
-3504,,,,2601 S. Broad St,39.91808,-75.17081,3.0 Dock Station,2.0,2.0,4.0,1.0,
-3506,,,,Rodin Museum,39.82759,-75.12473,,0.0,0.0,0.0,1.0,
+3500,,,,2 N 41st Street,39.95774,-75.20514,3.0 Dock Station,2.0,2.0,4.0,1.0,Unknown
+3502,,,,75 W Chelten Ave,40.03432,-75.17653,3.0 Dock Station,1.0,14.0,15.0,1.0,Unknown
+3504,,,,2601 S. Broad St,39.91808,-75.17081,3.0 Dock Station,2.0,2.0,4.0,1.0,Unknown
+3506,,,,Rodin Museum,39.82759,-75.12473,,0.0,0.0,0.0,1.0,Unknown

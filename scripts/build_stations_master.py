@@ -95,6 +95,9 @@ def main():
               .merge(info, on="station_id", how="outer")
               .merge(status, on="station_id", how="outer"))
     merged["station_age"] = merged["go_live_date"].apply(cohort)
+    # A handful of stations have no opening date in the published table.
+    # Label them rather than leaving a blank group in the charts.
+    merged["station_age"] = merged["station_age"].fillna("Unknown")
 
     out = os.path.join(REF, "stations_master.csv")
     merged.to_csv(out, index=False)
