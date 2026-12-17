@@ -1,71 +1,71 @@
 duration_bucket,passholder_type,bike_type,trips
+00-05 min,Day Pass,standard,398
+00-05 min,Indego365,electric,44070
+00-05 min,Day Pass,electric,1117
+00-05 min,Walk-up,standard,401
 00-05 min,Indego30,standard,23690
 00-05 min,,standard,1
 00-05 min,Walk-up,electric,3260
 00-05 min,Indego30,electric,63161
 00-05 min,,electric,6
 00-05 min,Indego365,standard,22019
-00-05 min,Day Pass,standard,398
-00-05 min,Indego365,electric,44070
-00-05 min,Day Pass,electric,1117
-00-05 min,Walk-up,standard,401
+05-10 min,,electric,63
+05-10 min,Indego365,standard,49873
+05-10 min,Day Pass,standard,1462
+05-10 min,Indego365,electric,170103
 05-10 min,Day Pass,electric,4558
 05-10 min,Walk-up,standard,3091
 05-10 min,Indego30,standard,68456
 05-10 min,,standard,10
 05-10 min,Walk-up,electric,20725
 05-10 min,Indego30,electric,198954
-05-10 min,,electric,63
-05-10 min,Indego365,standard,49873
-05-10 min,Day Pass,standard,1462
-05-10 min,Indego365,electric,170103
-10-15 min,Indego365,electric,116036
-10-15 min,Day Pass,electric,6053
-10-15 min,Walk-up,standard,4648
-10-15 min,Indego30,standard,51876
 10-15 min,,standard,8
 10-15 min,Walk-up,electric,24378
 10-15 min,Indego30,electric,123742
 10-15 min,,electric,74
 10-15 min,Indego365,standard,31604
 10-15 min,Day Pass,standard,2103
-15-20 min,Indego365,standard,14400
-15-20 min,Day Pass,standard,1813
-15-20 min,Indego365,electric,53915
-15-20 min,Day Pass,electric,5203
-15-20 min,Walk-up,standard,3955
+10-15 min,Indego365,electric,116036
+10-15 min,Day Pass,electric,6053
+10-15 min,Walk-up,standard,4648
+10-15 min,Indego30,standard,51876
 15-20 min,Indego30,standard,30982
 15-20 min,,standard,1
 15-20 min,Walk-up,electric,17597
 15-20 min,Indego30,electric,58548
 15-20 min,,electric,61
-20-30 min,Indego30,electric,40405
-20-30 min,,electric,107
-20-30 min,Indego365,standard,10882
-20-30 min,Day Pass,standard,2925
-20-30 min,Indego365,electric,34267
+15-20 min,Indego365,standard,14400
+15-20 min,Day Pass,standard,1813
+15-20 min,Indego365,electric,53915
+15-20 min,Day Pass,electric,5203
+15-20 min,Walk-up,standard,3955
 20-30 min,Day Pass,electric,7044
 20-30 min,Walk-up,standard,5533
 20-30 min,Indego30,standard,30631
 20-30 min,,standard,9
 20-30 min,Walk-up,electric,19281
-30-60 min,,standard,6
-30-60 min,Walk-up,electric,13318
-30-60 min,Indego30,electric,22530
-30-60 min,,electric,35
-30-60 min,Indego365,standard,7527
+20-30 min,Indego30,electric,40405
+20-30 min,,electric,107
+20-30 min,Indego365,standard,10882
+20-30 min,Day Pass,standard,2925
+20-30 min,Indego365,electric,34267
 30-60 min,Day Pass,standard,5250
 30-60 min,Indego365,electric,8962
 30-60 min,Day Pass,electric,9163
 30-60 min,Walk-up,standard,4286
 30-60 min,Indego30,standard,37806
-60+ min,Walk-up,standard,1057
-60+ min,Indego30,standard,6721
-60+ min,,standard,6
-60+ min,Walk-up,electric,4313
-60+ min,Indego30,electric,7759
+30-60 min,,standard,6
+30-60 min,Walk-up,electric,13318
+30-60 min,Indego30,electric,22530
+30-60 min,,electric,35
+30-60 min,Indego365,standard,7527
 60+ min,,electric,22
 60+ min,Indego365,standard,1041
 60+ min,Day Pass,standard,1655
 60+ min,Indego365,electric,2239
 60+ min,Day Pass,electric,5927
+60+ min,Walk-up,standard,1057
+60+ min,Indego30,standard,6721
+60+ min,,standard,6
+60+ min,Walk-up,electric,4313
+60+ min,Indego30,electric,7759

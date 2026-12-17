@@ -27,7 +27,7 @@ station reference table and the live GBFS feeds for dock counts and addresses.
 |---|---|
 | Trips in the raw files | 1,556,107 |
 | Trips after cleaning | 1,513,122 |
-| Stations | 394 in total, 335 with activity in the period |
+| Stations | 352 after reconciling duplicates, 331 with activity in the period |
 | Period | 1 Oct 2025 to 30 Sep 2026 |
 
 Sources: [Indego open data](https://www.rideindego.com/about/data/) and the Indego GBFS
@@ -58,6 +58,28 @@ Two things caught me out while loading:
 **Station 3000 is not a real station.** It is named "Virtual Station" and it is the code used
 when a bike is parked outside a dock. About 1.6% of trips end there. I kept them, flagged, and
 left them out only of the station-level analysis, where mapping them would be meaningless.
+
+### The station table had 35 stations listed twice
+
+This one only surfaced when a station went missing from a ranked table in Power BI.
+
+When Indego rebuilds or moves a station, it issues a new `station_id` and leaves the old
+record in the published station table under the same name. Thirty-five names appeared twice:
+one active record with a dock count, one retired record with none.
+
+Anything that groups by station name merges the two. Where the retired record had no dock
+count, a percentage-of-capacity figure divides by a blank and comes back empty - and Power BI
+hides table rows whose measure is empty. So the station did not show up wrong, it simply
+vanished from the list, which is the harder kind of error to catch.
+
+Five of the pairs had real trips under both ids, so those stations were reporting roughly half
+their actual traffic.
+
+`sql/05_dedupe_stations.sql` collapses each name onto its active record and re-points the
+trips: 34 records merged, 35,824 trips moved, nothing dropped. The total trip count is
+unchanged. It is worth saying what this corrected - the newest cohort was reading 7.1 trips
+per station per day when the true figure is 8.1, because its trips were split across the old
+and new ids.
 
 ## What the data says
 
@@ -120,9 +142,9 @@ Indego has been growing fast, with 41 new stations in each of 2025 and 2026, and
 |---|---|---|
 | Established (2022 and earlier) | 165 | 16.7 |
 | Recent (2023-24) | 78 | 11.3 |
-| New (2025-26) | 79 | 7.1 |
+| New (2025-26) | 79 | 8.1 |
 
-A station opened in the last two years does about 2.4 times less work than one from the
+A station opened in the last two years does about half the work of one from the
 original core. Each station is credited only for the days it was actually open, so this is not
 a case of new stations being penalised for existing for half the year.
 
@@ -194,10 +216,7 @@ A few notes on the model, since they are the parts that are easy to get wrong:
 - The morning imbalance column uses a diverging background - coral where stations empty out,
   forest green where they fill up, white at zero.
 - The cohort chart is a dot plot, not bars. Three bars for three numbers is a lot of ink for
-  very little, and the dots make the drop from 16.7 to 7.1 easier to read.
-- Eight stations have no opening date in the published station table. They are labelled
-  Unknown and shown in grey rather than dropped, so the station count on the map still
-  matches the station count everywhere else.
+  very little, and the dots make the drop from 16.7 to 8.1 easier to read.
 
 Colours and fonts come from `powerbi/indego_theme.json` - a warm editorial palette with
 forest green as the primary data colour, mustard gold and coral for contrast, and muted
@@ -211,6 +230,7 @@ sql/01_schema.sql          database and tables
 sql/02_load_raw.sql        load the CSVs into staging
 sql/03_clean_transform.sql clean into the fact table, build the calendar
 sql/04_analysis_views.sql  the analysis views Power BI reads
+sql/05_dedupe_stations.sql collapse duplicate station records onto one id
 
 scripts/build_stations_master.py  merge station table + GBFS feeds
 scripts/export_for_powerbi.py     write every view to exports/*.csv
