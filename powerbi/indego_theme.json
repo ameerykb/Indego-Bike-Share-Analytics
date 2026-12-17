@@ -1,48 +1,48 @@
 {
-  "name": "Indego Report",
+  "name": "Warm Editorial",
   "dataColors": [
-    "#2E6FD4",
-    "#E07A2F",
-    "#8B5CF6",
-    "#1E8A5F",
-    "#B5407A",
-    "#0E7490",
-    "#A16207",
-    "#64748B"
+    "#66816B",
+    "#D47B61",
+    "#D6AD58",
+    "#9B83B5",
+    "#A7A49A",
+    "#405D46",
+    "#A94E3B",
+    "#777A70"
   ],
-  "foreground": "#16202C",
-  "foregroundNeutralSecondary": "#5B6673",
-  "foregroundNeutralTertiary": "#8A94A1",
+  "foreground": "#292D2B",
+  "foregroundNeutralSecondary": "#777A70",
+  "foregroundNeutralTertiary": "#A7A49A",
   "background": "#FFFFFF",
-  "backgroundLight": "#F4F5F7",
-  "backgroundNeutral": "#EDEFF2",
-  "tableAccent": "#2E6FD4",
-  "good": "#1E8A5F",
-  "neutral": "#8A94A1",
-  "bad": "#C2412D",
-  "maximum": "#2E6FD4",
-  "center": "#F4F5F7",
-  "minimum": "#C2412D",
+  "backgroundLight": "#F5F1E8",
+  "backgroundNeutral": "#EEEAE1",
+  "tableAccent": "#66816B",
+  "good": "#66816B",
+  "neutral": "#A7A49A",
+  "bad": "#A94E3B",
+  "maximum": "#66816B",
+  "center": "#FFFFFF",
+  "minimum": "#D47B61",
   "textClasses": {
     "title": {
       "fontFace": "Segoe UI Semibold",
       "fontSize": 13,
-      "color": "#16202C"
+      "color": "#292D2B"
     },
     "header": {
       "fontFace": "Segoe UI Semibold",
       "fontSize": 11,
-      "color": "#3C4653"
+      "color": "#343B36"
     },
     "label": {
       "fontFace": "Segoe UI",
       "fontSize": 10,
-      "color": "#5B6673"
+      "color": "#777A70"
     },
     "callout": {
       "fontFace": "Segoe UI Light",
-      "fontSize": 34,
-      "color": "#16202C"
+      "fontSize": 32,
+      "color": "#292D2B"
     }
   },
   "visualStyles": {
@@ -58,19 +58,19 @@
         "border": [
           {
             "show": true,
-            "color": { "solid": { "color": "#E3E5E8" } },
+            "color": { "solid": { "color": "#E6E0D5" } },
             "radius": 8
           }
         ],
         "dropShadow": [
           {
             "show": true,
-            "color": { "solid": { "color": "#0B1B2B" } },
+            "color": { "solid": { "color": "#292D2B" } },
             "position": "Outer",
             "preset": "BottomRight",
             "shadowSpread": 2,
             "shadowBlur": 9,
-            "transparency": 92
+            "transparency": 93
           }
         ],
         "padding": [
@@ -79,7 +79,7 @@
         "title": [
           {
             "show": true,
-            "fontColor": { "solid": { "color": "#16202C" } },
+            "fontColor": { "solid": { "color": "#292D2B" } },
             "background": { "solid": { "color": "#FFFFFF" } },
             "alignment": "left",
             "fontSize": 13,
@@ -89,7 +89,7 @@
         ],
         "subTitle": [
           {
-            "fontColor": { "solid": { "color": "#5B6673" } },
+            "fontColor": { "solid": { "color": "#777A70" } },
             "alignment": "left",
             "fontSize": 10,
             "fontFamily": "Segoe UI"
@@ -101,9 +101,9 @@
             "showAxisTitle": false,
             "fontSize": 10,
             "fontFamily": "Segoe UI",
-            "labelColor": { "solid": { "color": "#5B6673" } },
+            "labelColor": { "solid": { "color": "#777A70" } },
             "gridlineShow": false,
-            "lineColor": { "solid": { "color": "#D7DBE0" } }
+            "lineColor": { "solid": { "color": "#E6E0D5" } }
           }
         ],
         "valueAxis": [
@@ -112,9 +112,9 @@
             "showAxisTitle": false,
             "fontSize": 10,
             "fontFamily": "Segoe UI",
-            "labelColor": { "solid": { "color": "#5B6673" } },
+            "labelColor": { "solid": { "color": "#777A70" } },
             "gridlineShow": true,
-            "gridlineColor": { "solid": { "color": "#EDEFF2" } },
+            "gridlineColor": { "solid": { "color": "#EEEAE1" } },
             "gridlineThickness": 1,
             "gridlineStyle": "solid"
           }
@@ -124,7 +124,7 @@
             "show": false,
             "fontSize": 10,
             "fontFamily": "Segoe UI",
-            "color": { "solid": { "color": "#3C4653" } }
+            "color": { "solid": { "color": "#494C46" } }
           }
         ],
         "legend": [
@@ -134,13 +134,13 @@
             "showTitle": false,
             "fontSize": 10,
             "fontFamily": "Segoe UI",
-            "labelColor": { "solid": { "color": "#5B6673" } }
+            "labelColor": { "solid": { "color": "#777A70" } }
           }
         ],
         "visualTooltip": [
           {
-            "titleFontColor": { "solid": { "color": "#16202C" } },
-            "valueFontColor": { "solid": { "color": "#3C4653" } },
+            "titleFontColor": { "solid": { "color": "#292D2B" } },
+            "valueFontColor": { "solid": { "color": "#343B36" } },
             "background": { "solid": { "color": "#FFFFFF" } },
             "fontSize": 10
           }
@@ -151,13 +151,13 @@
       "*": {
         "background": [
           {
-            "color": { "solid": { "color": "#F4F5F7" } },
+            "color": { "solid": { "color": "#F5F1E8" } },
             "transparency": 0
           }
         ],
         "outspace": [
           {
-            "color": { "solid": { "color": "#F4F5F7" } },
+            "color": { "solid": { "color": "#F5F1E8" } },
             "transparency": 0
           }
         ]
@@ -165,19 +165,26 @@
     },
     "card": {
       "*": {
+        "border": [
+          {
+            "show": true,
+            "color": { "solid": { "color": "#405D46" } },
+            "radius": 8
+          }
+        ],
         "labels": [
           {
-            "color": { "solid": { "color": "#16202C" } },
-            "fontSize": 30,
-            "fontFamily": "Segoe UI Light"
+            "color": { "solid": { "color": "#292D2B" } },
+            "fontSize": 28,
+            "fontFamily": "Segoe UI Bold"
           }
         ],
         "categoryLabels": [
           {
             "show": true,
-            "color": { "solid": { "color": "#5B6673" } },
+            "color": { "solid": { "color": "#777A70" } },
             "fontSize": 10,
-            "fontFamily": "Segoe UI"
+            "fontFamily": "Segoe UI Semibold"
           }
         ]
       }
@@ -186,7 +193,7 @@
       "*": {
         "lineStyles": [
           {
-            "strokeWidth": 2,
+            "strokeWidth": 3,
             "lineStyle": "solid",
             "showMarker": false
           }
@@ -196,14 +203,14 @@
     "columnChart": {
       "*": {
         "dataPoint": [
-          { "fill": { "solid": { "color": "#2E6FD4" } } }
+          { "fill": { "solid": { "color": "#66816B" } } }
         ]
       }
     },
     "barChart": {
       "*": {
         "dataPoint": [
-          { "fill": { "solid": { "color": "#2E6FD4" } } }
+          { "fill": { "solid": { "color": "#66816B" } } }
         ]
       }
     },
@@ -213,17 +220,17 @@
           {
             "gridVertical": false,
             "gridHorizontal": true,
-            "gridHorizontalColor": { "solid": { "color": "#EDEFF2" } },
+            "gridHorizontalColor": { "solid": { "color": "#EEEAE1" } },
             "gridHorizontalWeight": 1,
-            "outlineColor": { "solid": { "color": "#E3E5E8" } },
+            "outlineColor": { "solid": { "color": "#E6E0D5" } },
             "outlineWeight": 1,
             "rowPadding": 4
           }
         ],
         "columnHeaders": [
           {
-            "fontColor": { "solid": { "color": "#3C4653" } },
-            "backColor": { "solid": { "color": "#F4F5F7" } },
+            "fontColor": { "solid": { "color": "#343B36" } },
+            "backColor": { "solid": { "color": "#EAE5DA" } },
             "fontSize": 10,
             "fontFamily": "Segoe UI Semibold",
             "outline": "BottomOnly"
@@ -231,9 +238,9 @@
         ],
         "values": [
           {
-            "fontColor": { "solid": { "color": "#16202C" } },
+            "fontColor": { "solid": { "color": "#343B36" } },
             "backColor": { "solid": { "color": "#FFFFFF" } },
-            "backColorSecondary": { "solid": { "color": "#FAFBFC" } },
+            "backColorSecondary": { "solid": { "color": "#F8F6F0" } },
             "fontSize": 10,
             "fontFamily": "Segoe UI",
             "outline": "None"
@@ -247,22 +254,22 @@
           {
             "gridVertical": false,
             "gridHorizontal": true,
-            "gridHorizontalColor": { "solid": { "color": "#EDEFF2" } },
-            "outlineColor": { "solid": { "color": "#E3E5E8" } },
+            "gridHorizontalColor": { "solid": { "color": "#EEEAE1" } },
+            "outlineColor": { "solid": { "color": "#E6E0D5" } },
             "rowPadding": 3
           }
         ],
         "columnHeaders": [
           {
-            "fontColor": { "solid": { "color": "#3C4653" } },
-            "backColor": { "solid": { "color": "#F4F5F7" } },
+            "fontColor": { "solid": { "color": "#343B36" } },
+            "backColor": { "solid": { "color": "#EAE5DA" } },
             "fontSize": 10,
             "fontFamily": "Segoe UI Semibold"
           }
         ],
         "rowHeaders": [
           {
-            "fontColor": { "solid": { "color": "#3C4653" } },
+            "fontColor": { "solid": { "color": "#343B36" } },
             "backColor": { "solid": { "color": "#FFFFFF" } },
             "fontSize": 10,
             "fontFamily": "Segoe UI Semibold"
@@ -270,7 +277,7 @@
         ],
         "values": [
           {
-            "fontColor": { "solid": { "color": "#16202C" } },
+            "fontColor": { "solid": { "color": "#343B36" } },
             "backColor": { "solid": { "color": "#FFFFFF" } },
             "fontSize": 10,
             "fontFamily": "Segoe UI"
@@ -288,7 +295,7 @@
         ],
         "items": [
           {
-            "fontColor": { "solid": { "color": "#3C4653" } },
+            "fontColor": { "solid": { "color": "#343B36" } },
             "fontSize": 10,
             "fontFamily": "Segoe UI"
           }
@@ -296,6 +303,13 @@
       }
     },
     "textbox": {
+      "*": {
+        "background": [{ "show": false }],
+        "border": [{ "show": false }],
+        "dropShadow": [{ "show": false }]
+      }
+    },
+    "shape": {
       "*": {
         "background": [{ "show": false }],
         "border": [{ "show": false }],

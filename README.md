@@ -155,7 +155,8 @@ into system-wide averages hides both their weakness and any improvement.
 ## The Power BI report
 
 `indego_dashboard.pbix` is the report. It reads the CSVs in `exports/` in import mode, so it
-opens without a database connection. Four pages:
+opens without a database connection. Four pages, each with a header band so they read as one
+document rather than four loose pages.
 
 **Overview** — the headline numbers, trips by month, and trips by day.
 
@@ -167,12 +168,15 @@ to Friday, and vanish at the weekend.
 
 ![Time patterns](docs/02-time-patterns.png)
 
-**Map and imbalance** — every station on a map, sized by how busy it is and coloured by when
-it opened, next to the stations that lose the most bikes between 7 and 9am. The table is
-filtered to stations with at least 10 docks, because a three-dock station swings wildly on
-one or two trips and would otherwise fill the top of the list.
+**Where the bikes are** — every station on a map, coloured by when it opened, beside two
+tables: the stations that lose the most bikes between 7 and 9am, and the ones that gain the
+most. Both are filtered to stations with at least 10 docks, because a three-dock station
+swings wildly on one or two trips and would otherwise fill the top of the list.
 
-![Map and imbalance](docs/03-map-and-imbalance.png)
+The two tables together are the point of the page. One is where a rebalancing van collects,
+the other is where it drops off.
+
+![Where the bikes are](docs/03-map-and-imbalance.png)
 
 **Expansion and routes** — how much work each station cohort does per day, the spread of trip
 lengths, and the busiest origin-destination pairs.
@@ -181,18 +185,24 @@ lengths, and the busiest origin-destination pairs.
 
 A few notes on the model, since they are the parts that are easy to get wrong:
 
-- Average duration is a trips-weighted average (`SUMX` over trips × average, divided by total
+- Average duration is a trips-weighted average (`SUMX` over trips x average, divided by total
   trips), not an average of the per-group averages. The naive version reads 15.9 minutes
   instead of 16.1.
 - `dim_date` is marked as a date table so the time intelligence behaves.
 - Month names sort by month number rather than alphabetically.
 - `Day Type` is a calculated column turning the 0/1 weekend flag into readable labels.
-- The morning imbalance column uses a diverging background — red where stations empty out,
-  blue where they fill up, white at zero.
+- The morning imbalance column uses a diverging background - coral where stations empty out,
+  forest green where they fill up, white at zero.
+- The cohort chart is a dot plot, not bars. Three bars for three numbers is a lot of ink for
+  very little, and the dots make the drop from 16.7 to 7.1 easier to read.
+- Eight stations have no opening date in the published station table. They are labelled
+  Unknown and shown in grey rather than dropped, so the station count on the map still
+  matches the station count everywhere else.
 
-Colours and fonts come from `powerbi/indego_theme.json`. Load it with
-**View → Themes → Browse for themes** if you open the report on another machine and it looks
-unstyled.
+Colours and fonts come from `powerbi/indego_theme.json` - a warm editorial palette with
+forest green as the primary data colour, mustard gold and coral for contrast, and muted
+lavender for the newest stations. Load it with **View -> Themes -> Browse for themes** if you
+open the report on another machine and it looks unstyled.
 
 ## How it is built
 
