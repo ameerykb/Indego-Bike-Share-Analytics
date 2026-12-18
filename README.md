@@ -104,6 +104,28 @@ afternoon. Weekend trips also run longer, 18.3 minutes against 14.9, and casual 
 
 Same bikes, same docks, two completely different usage patterns.
 
+### Summer brings a different crowd, not just more of the same one
+
+Casual riders - Walk-up and Day Pass - are 11.9% of trips across the year. That figure hides
+how much it moves.
+
+| Season | Casual share |
+|---|---|
+| Winter | 4.7% |
+| Autumn | 10.3% |
+| Spring | 11.7% |
+| Summer | 15.7% |
+
+Month by month it runs from 4.4% in January to 17.0% in June. The share does not drift
+upwards gently either - it jumps in March and again in June, which looks less like existing
+riders changing habits and more like a different group arriving.
+
+This matters for how the summer peak is read. The obvious explanation is that regular riders
+ride more in good weather, and that is part of it. But the mix changes at the same time, so a
+meaningful slice of the summer volume is people who are not around in February. Pricing,
+dock planning and bike availability all look different depending on which of those you think
+you are serving.
+
 ### The morning rush pulls bikes in one direction
 
 This is the finding worth acting on. Between 7 and 9am on weekdays, 86 stations lose more than
@@ -188,6 +210,10 @@ document rather than four loose pages.
 against weekend. The two commuter peaks show up as dark columns at 8am and 5pm from Monday
 to Friday, and vanish at the weekend.
 
+The other half of the page is about who is riding rather than when. A donut gives the annual
+split by pass type, and an area chart tracks the casual share month by month. Read together
+they say that casual riders are a small minority over the year and a large one in June.
+
 ![Time patterns](docs/02-time-patterns.png)
 
 **Where the bikes are** — every station on a map, coloured by when it opened, beside two
@@ -217,6 +243,10 @@ A few notes on the model, since they are the parts that are easy to get wrong:
   forest green where they fill up, white at zero.
 - The cohort chart is a dot plot, not bars. Three bars for three numbers is a lot of ink for
   very little, and the dots make the drop from 16.7 to 8.1 easier to read.
+- `Casual share` divides casual trips by total trips rather than averaging the daily shares,
+  so a quiet January day does not count for as much as a busy July one.
+- The seasonal chart is an area chart with the axis pinned to zero. Left to itself Power BI
+  starts the axis near 4% and the summer rise looks about three times larger than it is.
 
 Colours and fonts come from `powerbi/indego_theme.json` - a warm editorial palette with
 forest green as the primary data colour, mustard gold and coral for contrast, and muted
