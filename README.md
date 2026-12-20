@@ -6,7 +6,7 @@ where the bikes end up, and which stations run out at predictable times of day.
 Built with MySQL and Power BI. The full dashboard is in `dashboard/index.html` if you want
 to look at the result before reading any of this.
 
-![Dashboard](docs/dashboard-preview.png)
+![Dashboard](docs/01-overview.png)
 
 ## The question
 
